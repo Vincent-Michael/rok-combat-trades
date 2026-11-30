@@ -70,6 +70,7 @@
     .capture-actions{display:flex;gap:5px;align-items:center}.capture-mode{border:1px solid #394a60;background:#19283a;color:#d9e3f1;border-radius:9px;min-height:39px;padding:0 8px;font-size:12px;font-weight:650;max-width:116px;cursor:pointer}.capture-button{border-color:#9a7440;background:#493824;color:#ffe4b3}.capture-button:hover{background:#675035}.capture-mode:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     @media(max-width:610px){.capture-actions{flex:1 1 100%}.capture-mode{max-width:none;flex:1}.capture-button{flex:1}.capture-actions .action{flex:1}}
 
+    .stale-pair{display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid #a87b38;border-radius:4px;color:#ffcf80;background:#48351f;font-size:10px;font-weight:700;white-space:nowrap;vertical-align:middle}
   </style>
 </head>
 <body>
@@ -141,6 +142,13 @@
     const deltaCls=v=>v==null||!Number.isFinite(Number(v))?'neutral':Math.round(Number(v)*100)>0?'pos':Math.round(Number(v)*100)<0?'neg':'neutral';
     const deltaText=v=>v==null||!Number.isFinite(Number(v))?'N/A':(Math.round(Number(v)*100)>0?'+':'')+(Math.round(Number(v)*100)/100).toFixed(2);
     const isLowSample=s=>Boolean(s)&&s.uniqueGovernors!=null&&Number.isFinite(Number(s.uniqueGovernors))&&Number(s.uniqueGovernors)<LOW_SAMPLE_GOVERNORS;
+    function pairDataStatus(type,x){
+      const err=state.data[type].lastErrors?.[x.id];
+      const stale=x.s&&(Date.now()-Number(x.s.generatedAtMs)>8*36e5);
+      if(!err&&!stale)return '';
+      const reason=[err?'Latest collection failed: '+err:'',x.s?'Last verified generation: '+simpleDate(x.s.generatedAtUTC):'No verified snapshot'].filter(Boolean).join(' · ');
+      return `<span class="stale-pair" title="${esc(reason)}">${x.s?'Stale Data':'Update Failed'}</span>`;
+    }
     function validRecord(key,s){if(!s||typeof s!=='object')return false;const [p,sec]=key.split('-').map(Number);const ratio=Number(s.killPointsGained)/Number(s.killPointsLost)*100;return Number(s.primary)===p&&Number(s.secondary)===sec&&Number.isFinite(ratio)&&Number(s.killPointsLost)>0&&Number.isFinite(Number(s.tradePercent))&&Math.abs(ratio-Number(s.tradePercent))<.2&&Number.isFinite(Number(s.battles))&&Number(s.battles)>=0&&Number.isFinite(Number(s.generatedAtMs));}
     function loadStore(type,remote){
       if(remote?.scenario!=='7d/openField'||!remote.snapshots||typeof remote.snapshots!=='object')throw Error('Invalid 7d/openField source; refusing to mix scenarios');
@@ -177,11 +185,11 @@
     function kpis(r){const valid=r.filter(x=>x.s), best=valid[0],dps=valid.reduce((a,b)=>!a||b.s.dps>a.s.dps?b:a,null),size=valid.reduce((a,b)=>!a||b.s.battles>a.s.battles?b:a,null);$('kpiVerified').textContent=`${valid.length?valid.length:state.sync[state.active]==='github'?0:'—'}/${cfg[state.active].ids.length}`;$('kpiVerifiedSub').textContent=state.sync[state.active]==='loading'?'Loading from GitHub…':state.sync[state.active]==='error'&&!valid.length?'GitHub unavailable':`${state.data[state.active].lastRunSuccessCount??'?'} monitor checks in GitHub`; $('kpiBest').textContent=best?trade(best.s.tradePercent):'N/A';$('kpiBestSub').textContent=best?pairName(best.id):'Unavailable';$('kpiDps').textContent=dps?three(dps.s.dps):'N/A';$('kpiDpsSub').textContent=dps?pairName(dps.id):'Unavailable';$('kpiReports').textContent=size?num(size.s.battles):'N/A';$('kpiReportsSub').textContent=size?pairName(size.id):'Unavailable';}
     function renderChart(r){if(!r.length){$('chartRows').innerHTML='<div class="empty">No commander pairings match your search.</div>';$('chartAxis').innerHTML='';return;}
       const max=TRADE_AXIS_MAX;
-      $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name"><span class="rank">${String(i+1).padStart(2,'0')}</span>${link(x.id)}${sample}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
+      $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name"><span class="rank">${String(i+1).padStart(2,'0')}</span>${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
       const at=(100/max*100).toFixed(3);$('chartAxis').innerHTML=`<div></div><div class="axis-track"><span style="left:0">0%</span><span style="left:${at}%">100%</span><span>${max}%</span></div><div></div>`;
     }
-    function renderTables(r){$('rankingRows').innerHTML=r.map((x,i)=>`<tr><td class="ranknum">${String(i+1).padStart(2,'0')}</td><td class="pair-link">${link(x.id)}</td><td class="num trade ${cls(x.s?.tradePercent)}">${trade(x.s?.tradePercent)}</td><td class="num ${deltaCls(x.delta)}">${deltaText(x.delta)}</td><td class="num">${x.s?num(x.s.battles):'N/A'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No matching pairings.</td></tr>';
-      $('metricRows').innerHTML=r.map(x=>{const s=x.s;return `<tr><td class="pair-link">${link(x.id)}</td><td class="num" title="${s?num(s.killPointsGained):'N/A'}">${s?kp(s.killPointsGained):'N/A'}</td><td class="num" title="${s?num(s.killPointsLost):'N/A'}">${s?kp(s.killPointsLost):'N/A'}</td><td class="num">${s?three(s.dps):'N/A'}</td><td class="num">${s?three(s.sps):'N/A'}</td><td class="num">${s?three(s.tps):'N/A'}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No matching pairings.</td></tr>';
+    function renderTables(r){$('rankingRows').innerHTML=r.map((x,i)=>`<tr><td class="ranknum">${String(i+1).padStart(2,'0')}</td><td class="pair-link">${link(x.id)}${pairDataStatus(state.active,x)}</td><td class="num trade ${cls(x.s?.tradePercent)}">${trade(x.s?.tradePercent)}</td><td class="num ${deltaCls(x.delta)}">${deltaText(x.delta)}</td><td class="num">${x.s?num(x.s.battles):'N/A'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No matching pairings.</td></tr>';
+      $('metricRows').innerHTML=r.map(x=>{const s=x.s;return `<tr><td class="pair-link">${link(x.id)}${pairDataStatus(state.active,x)}</td><td class="num" title="${s?num(s.killPointsGained):'N/A'}">${s?kp(s.killPointsGained):'N/A'}</td><td class="num" title="${s?num(s.killPointsLost):'N/A'}">${s?kp(s.killPointsLost):'N/A'}</td><td class="num">${s?three(s.dps):'N/A'}</td><td class="num">${s?three(s.sps):'N/A'}</td><td class="num">${s?three(s.tps):'N/A'}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No matching pairings.</td></tr>';
       $('rankingSub').textContent=`${r.length} pairings shown · Trade = KP gained ÷ KP lost × 100`;$('chartSub').textContent=`${r.length} pairings · Ranked by verified Trade %`;
     }
     function findings(){const type=state.active,r=rows(type).filter(x=>x.s),q=state.data[type];if(!r.length){$('findings').innerHTML='<p>No validated statistics are available for this troop class.</p>';return;}
@@ -329,9 +337,11 @@
         function renderStatus(){
       const type=state.active,q=state.data[type],sync=state.sync[type],s=$('monitorStatus');
       const loaded=Object.keys(q.snapshots||{}).length>0;
-      s.className=`status ${sync==='github'?'good':'warn'}`;
+      const failures=Object.keys(q.lastErrors||{}).length;
+      const staleCount=rows(type).filter(x=>x.s&&Date.now()-Number(x.s.generatedAtMs)>8*36e5).length;
+      s.className=`status ${sync==='github'&&!failures&&!staleCount?'good':'warn'}`;
       const message=sync==='github'?'Latest repository JSON loaded · Data source: RoK Battles':sync==='loading'?'Loading statistics directly from GitHub…':loaded?'GitHub unavailable · showing data loaded earlier this session':'GitHub unavailable · no statistics loaded · Retry Sync GitHub';
-      s.querySelector('span:last-child').textContent=message;
+      s.querySelector('span:last-child').textContent=message+(sync==='github'&&(failures||staleCount)?` · ${failures} failed update(s) · ${staleCount} stale snapshot(s)`:'');
       $('times').textContent=loaded?`Workflow checked: ${simpleDate(q.lastCheckedAtUTC)} · Site generated: ${generation(type)}`:'Workflow checked: — · Site generated: —';
       $('times').title=state.syncError[type]||'';
     }

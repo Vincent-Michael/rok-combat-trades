@@ -134,20 +134,23 @@
     const pairName=id=>id.split('-').map(n=>commanderNames[n]||('Commander '+n)).join(' / ');
     const pairURL=id=>{const [p,s]=id.split('-');return `https://rokbattles.com/combat-lab?primary=${p}&secondary=${s}`;};
     const link=(id,title)=>`<a href="${pairURL(id)}" target="_blank" rel="noopener noreferrer" title="Open pairing on ROK Battles">${esc(title??pairName(id))}</a>`;
-    const num=v=>Number.isFinite(Number(v))?fmt.format(Number(v)):'N/A';
-    const three=v=>Number.isFinite(Number(v))?Number(v).toFixed(3):'N/A';
-    const kp=v=>{if(!Number.isFinite(Number(v)))return 'N/A';let n=Number(v);return n>=1e9?(n/1e9).toFixed(3)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n)};
-    const trade=v=>Number.isFinite(Number(v))?Number(v).toFixed(2)+'%':'N/A';
-    const cls=v=>!Number.isFinite(Number(v))?'neutral':Number(v)>100?'pos':Number(v)<100?'neg':'neutral';
+    const hasNumber=v=>v!=null&&(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v));
+    const num=v=>hasNumber(v)?fmt.format(Number(v)):'N/A';
+    const three=v=>hasNumber(v)?Number(v).toFixed(3):'N/A';
+    const kp=v=>{if(!hasNumber(v))return 'N/A';let n=Number(v);return n>=1e9?(n/1e9).toFixed(3)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n)};
+    const trade=v=>hasNumber(v)?Number(v).toFixed(2)+'%':'N/A';
+    const cls=v=>!hasNumber(v)?'neutral':Number(v)>100?'pos':Number(v)<100?'neg':'neutral';
     const deltaCls=v=>v==null||!Number.isFinite(Number(v))?'neutral':Math.round(Number(v)*100)>0?'pos':Math.round(Number(v)*100)<0?'neg':'neutral';
     const deltaText=v=>v==null||!Number.isFinite(Number(v))?'N/A':(Math.round(Number(v)*100)>0?'+':'')+(Math.round(Number(v)*100)/100).toFixed(2);
     const isLowSample=s=>Boolean(s)&&s.uniqueGovernors!=null&&Number.isFinite(Number(s.uniqueGovernors))&&Number(s.uniqueGovernors)<LOW_SAMPLE_GOVERNORS;
     function pairDataStatus(type,x){
       const err=state.data[type].lastErrors?.[x.id];
       const stale=x.s&&(Date.now()-Number(x.s.generatedAtMs)>8*36e5);
-      if(!err&&!stale)return '';
-      const reason=[err?'Latest collection failed: '+err:'',x.s?'Last verified generation: '+simpleDate(x.s.generatedAtUTC):'No verified snapshot'].filter(Boolean).join(' · ');
-      return `<span class="stale-pair" title="${esc(reason)}">${x.s?'Stale Data':'Update Failed'}</span>`;
+      const cached=state.sync[type]==='error'&&Boolean(x.s);
+      if(!err&&!stale&&!cached&&x.s)return '';
+      const reason=[cached?'GitHub refresh failed; showing retained snapshot':'',err?'Latest collection failed: '+err:'',x.s?'Last verified generation: '+simpleDate(x.s.generatedAtUTC):'No verified snapshot'].filter(Boolean).join(' · ');
+      const label=!x.s?(err?'Update Failed':'No Data'):(err||stale?'Stale Data':'Retained Data');
+      return `<span class="stale-pair" title="${esc(reason)}">${label}</span>`;
     }
     function validRecord(key,s){if(!s||typeof s!=='object')return false;const [p,sec]=key.split('-').map(Number);const ratio=Number(s.killPointsGained)/Number(s.killPointsLost)*100;return Number(s.primary)===p&&Number(s.secondary)===sec&&Number.isFinite(ratio)&&Number(s.killPointsLost)>0&&Number.isFinite(Number(s.tradePercent))&&Math.abs(ratio-Number(s.tradePercent))<.2&&Number.isFinite(Number(s.battles))&&Number(s.battles)>=0&&Number.isFinite(Number(s.generatedAtMs));}
     function loadStore(type,remote){
@@ -173,7 +176,7 @@
       const options=(state.data[type].history||[]).filter(h=>Number(h.primary)===latest.primary&&Number(h.secondary)===latest.secondary&&validRecord(id,h)&&Number(h.generatedAtMs)<Number(latest.generatedAtMs));
       options.sort((a,b)=>Number(b.generatedAtMs)-Number(a.generatedAtMs));return options[0]||null;
     }
-    function rows(type){const d=state.data[type];return cfg[type].ids.map(id=>{const s=d.snapshots[id];if(!validRecord(id,s))return{id,s:null,delta:null};const prev=previous(type,id,s);return{id,s,delta:prev?Number(s.tradePercent)-Number(prev.tradePercent):null};}).sort((a,b)=>{if(!a.s)return 1;if(!b.s)return -1;return Number(b.s.tradePercent)-Number(a.s.tradePercent);});}
+    function rows(type){const d=state.data[type];return cfg[type].ids.map(id=>{const s=d.snapshots[id];if(!validRecord(id,s))return{id,s:null,delta:null};const prev=previous(type,id,s);return{id,s,delta:prev?Number(s.tradePercent)-Number(prev.tradePercent):null};}).sort((a,b)=>{if(!a.s&&!b.s)return 0;if(!a.s)return 1;if(!b.s)return -1;return Number(b.s.tradePercent)-Number(a.s.tradePercent);});}
     function selected(){return rows(state.active).filter(x=>pairName(x.id).toLowerCase().includes(state.query));}
     function simpleDate(value){if(!value)return 'Unknown';const d=new Date(value);if(isNaN(d.getTime()))return String(value);return new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d)+' UTC';}
     function generation(type){let list=rows(type).filter(r=>r.s);let times=[...new Set(list.map(x=>x.s.generatedAtUTC).filter(Boolean))];return times.length===1?times[0]:times.length?`${times.length} site-generation timestamps`:'N/A';}
@@ -182,7 +185,7 @@
       $('monitoredPairsTotal').textContent=String(Object.values(cfg).reduce((n,c)=>n+c.ids.length,0));
       for(const t of ['inf','cav','arch'])$('tab-'+t).querySelector('.count').textContent=String(cfg[t].ids.length);
       for(const t of ['inf','cav','arch']){const top=rows(t).find(x=>x.s),waiting=state.sync[t]==='loading';$('hero'+({inf:'Inf',cav:'Cav',arch:'Arch'}[t])+'Pair').textContent=top?pairName(top.id):waiting?'Loading from GitHub…':'Data unavailable';$('hero'+({inf:'Inf',cav:'Cav',arch:'Arch'}[t])+'Rate').textContent=top?trade(top.s.tradePercent):'—';}}
-    function kpis(r){const valid=r.filter(x=>x.s), best=valid[0],dps=valid.reduce((a,b)=>!a||b.s.dps>a.s.dps?b:a,null),size=valid.reduce((a,b)=>!a||b.s.battles>a.s.battles?b:a,null);$('kpiVerified').textContent=`${valid.length?valid.length:state.sync[state.active]==='github'?0:'—'}/${cfg[state.active].ids.length}`;$('kpiVerifiedSub').textContent=state.sync[state.active]==='loading'?'Loading from GitHub…':state.sync[state.active]==='error'&&!valid.length?'GitHub unavailable':`${state.data[state.active].lastRunSuccessCount??'?'} monitor checks in GitHub`; $('kpiBest').textContent=best?trade(best.s.tradePercent):'N/A';$('kpiBestSub').textContent=best?pairName(best.id):'Unavailable';$('kpiDps').textContent=dps?three(dps.s.dps):'N/A';$('kpiDpsSub').textContent=dps?pairName(dps.id):'Unavailable';$('kpiReports').textContent=size?num(size.s.battles):'N/A';$('kpiReportsSub').textContent=size?pairName(size.id):'Unavailable';}
+    function kpis(r){const valid=r.filter(x=>x.s), best=valid[0],dps=valid.reduce((a,b)=>!a||b.s.dps>a.s.dps?b:a,null),size=valid.reduce((a,b)=>!a||b.s.battles>a.s.battles?b:a,null);$('kpiVerified').textContent=`${valid.length?valid.length:state.sync[state.active]==='github'?0:'—'}/${cfg[state.active].ids.length}`;$('kpiVerifiedSub').textContent=state.sync[state.active]==='loading'?'Loading from GitHub…':state.sync[state.active]==='error'?(valid.length?'GitHub unavailable · retained snapshots':'GitHub unavailable'):`${state.data[state.active].lastRunSuccessCount??'?'} monitor checks in GitHub`; $('kpiBest').textContent=best?trade(best.s.tradePercent):'N/A';$('kpiBestSub').textContent=best?pairName(best.id):'Unavailable';$('kpiDps').textContent=dps?three(dps.s.dps):'N/A';$('kpiDpsSub').textContent=dps?pairName(dps.id):'Unavailable';$('kpiReports').textContent=size?num(size.s.battles):'N/A';$('kpiReportsSub').textContent=size?pairName(size.id):'Unavailable';}
     function renderChart(r){if(!r.length){$('chartRows').innerHTML='<div class="empty">No commander pairings match your search.</div>';$('chartAxis').innerHTML='';return;}
       const max=TRADE_AXIS_MAX;
       $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name"><span class="rank">${String(i+1).padStart(2,'0')}</span>${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
@@ -338,10 +341,12 @@
       const type=state.active,q=state.data[type],sync=state.sync[type],s=$('monitorStatus');
       const loaded=Object.keys(q.snapshots||{}).length>0;
       const failures=Object.keys(q.lastErrors||{}).length;
-      const staleCount=rows(type).filter(x=>x.s&&Date.now()-Number(x.s.generatedAtMs)>8*36e5).length;
-      s.className=`status ${sync==='github'&&!failures&&!staleCount?'good':'warn'}`;
+      const allRows=rows(type);
+      const staleCount=allRows.filter(x=>x.s&&Date.now()-Number(x.s.generatedAtMs)>8*36e5).length;
+      const missingCount=allRows.filter(x=>!x.s).length;
+      s.className=`status ${sync==='github'&&!failures&&!staleCount&&!missingCount?'good':'warn'}`;
       const message=sync==='github'?'Latest repository JSON loaded · Data source: RoK Battles':sync==='loading'?'Loading statistics directly from GitHub…':loaded?'GitHub unavailable · showing data loaded earlier this session':'GitHub unavailable · no statistics loaded · Retry Sync GitHub';
-      s.querySelector('span:last-child').textContent=message+(sync==='github'&&(failures||staleCount)?` · ${failures} failed update(s) · ${staleCount} stale snapshot(s)`:'');
+      s.querySelector('span:last-child').textContent=message+(loaded&&(failures||staleCount||missingCount)?` · ${failures} failed update(s) · ${staleCount} stale snapshot(s) · ${missingCount} missing snapshot(s)`:'');
       $('times').textContent=loaded?`Workflow checked: ${simpleDate(q.lastCheckedAtUTC)} · Site generated: ${generation(type)}`:'Workflow checked: — · Site generated: —';
       $('times').title=state.syncError[type]||'';
     }
@@ -401,7 +406,9 @@
           if(state.active===type)render();else renderHero();
         }catch(e){
           state.syncError[type]=e?.name==='AbortError'?'GitHub request timed out':String(e?.message||e);
-          state.sync[type]=state.sync[type]==='github'?'github':'error';
+          // A failed refresh must never be shown as a successful GitHub sync.
+          // Retain validated in-memory snapshots, but explicitly mark the connection as failed.
+          state.sync[type]='error';
           if(state.active===type)render();
         }finally{clearTimeout(timer);}
       })).then(()=>{

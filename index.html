@@ -93,7 +93,7 @@
   <main id="top" class="shell">
     <section class="hero"><div class="layer-intro" data-layer-only="trades"><div class="eyebrow">Verified combat analytics</div><h1>Trade performance.<br><span class="gold">Beyond the headlines.</span></h1><p class="intro">Track commander pairings using 7-day Open Field battle reports. Compare Kill Point efficiency, damage, sample size and combat statistics with directional accuracy.</p></div><div class="layer-intro" data-layer-only="equipment" hidden><div class="eyebrow">Verified build analytics</div><h1>Equipment &amp;<br><span class="gold">Inscriptions.</span></h1><p class="intro">Compare equipment quality, Awakening, Special Talent and Special / Rare Inscriptions for up to four commander pairings, using the same verified 7-day Open Field snapshots.</p></div><div class="context"><span class="mini"><b id="monitoredPairsTotal">37</b> Monitored pairings</span><span class="mini"><b>3</b> Troop types</span><span class="mini">Primary → Secondary</span></div></section>
     <div class="overview" data-layer-only="trades" aria-label="Overview of the top commander pairings"><div class="overview-card"><div><div class="small">🛡 Infantry leader</div><div class="leader" id="heroInfPair">Loading from GitHub…</div><div class="tip" id="heroInfTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroInfRate">—</div></div><div class="overview-card"><div><div class="small">♞ Cavalry leader</div><div class="leader" id="heroCavPair">Loading from GitHub…</div><div class="tip" id="heroCavTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroCavRate">—</div></div><div class="overview-card"><div><div class="small">🏹 Archer leader</div><div class="leader" id="heroArchPair">Loading from GitHub…</div><div class="tip" id="heroArchTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroArchRate">—</div></div></div>
-    <div class="report-toolbar"><div class="tabs" role="tablist" aria-label="Troop class"><button class="tab" id="tab-inf" role="tab" aria-controls="reportPanel" aria-selected="true" data-tab="inf">🛡 Infantry <span class="count">13</span></button><button class="tab" id="tab-cav" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="cav">♞ Cavalry <span class="count">14</span></button><button class="tab" id="tab-arch" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="arch">🏹 Archer <span class="count">10</span></button></div><div class="toolbar-actions"><input class="search" id="search" type="search" autocomplete="off" aria-label="Filter commander pairings" placeholder="Search commander pairing…"><div class="capture-actions" data-layer-only="trades"><select class="capture-mode" id="screenshotMode" aria-label="Screenshot contents"><option value="report">Full report</option><option value="chart">Trade chart</option><option value="trend" id="trendScreenshotOption">7-day trend</option></select><button class="action capture-button" id="screenshotBtn" title="Save a high-resolution PNG after verified GitHub statistics are loaded"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button></div><button class="action" data-layer-only="trades" id="exportBtn" title="Export currently visible rows as CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button class="action" data-layer-only="trades" id="discordBtn" title="Copy a compact report"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button><div class="quality-export-actions" data-layer-only="equipment" hidden><label class="section-sub" for="qualityExportScope">Export</label><select class="quality-select" id="qualityExportScope" aria-label="Equipment export scope"><option value="all">All visible pairs</option><option value="selected">Selected pairs</option></select><button type="button" class="action capture-button" id="qualityPngBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="qualityCsvBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button type="button" class="action" id="qualityDiscordBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button></div><button class="action primary" id="refreshBtn" title="Re-fetch the latest saved GitHub monitor data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L3 9m0-6v6h6M4 13a8 8 0 0 0 14.5 4.6L21 15m0 6v-6h-6"/></svg>Sync GitHub</button></div></div>
+    <div class="report-toolbar"><div class="tabs" role="tablist" aria-label="Troop class"><button class="tab" id="tab-inf" role="tab" aria-controls="reportPanel" aria-selected="true" data-tab="inf">🛡 Infantry <span class="count">13</span></button><button class="tab" id="tab-cav" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="cav">♞ Cavalry <span class="count">14</span></button><button class="tab" id="tab-arch" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="arch">🏹 Archer <span class="count">10</span></button></div><div class="toolbar-actions"><input class="search" id="search" type="search" autocomplete="off" aria-label="Filter commander pairings" placeholder="Search commander pairing…"><div class="capture-actions" data-layer-only="trades"><select class="capture-mode" id="screenshotMode" aria-label="Screenshot contents"><option value="report">Full report</option><option value="chart">Trade chart</option><option value="trend" id="trendScreenshotOption">7-day trend</option></select><button class="action capture-button" id="screenshotBtn" title="Save a high-resolution PNG after verified GitHub statistics are loaded"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button></div><button class="action" data-layer-only="trades" id="exportBtn" title="Export currently visible rows as CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button class="action" data-layer-only="trades" id="discordBtn" title="Copy a compact report"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button><div class="quality-export-actions" data-layer-only="equipment" hidden><label class="section-sub" for="qualityExportScope">Export</label><select class="quality-select" id="qualityExportScope" aria-label="Equipment export scope"><option value="all">All visible pairs</option><option value="selected">Selected pairs</option></select><button type="button" class="action capture-button" id="qualityPngBtn" title="Export landscape PNG (up to 4 pairs per page); multiple pages download as ZIP"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="qualityCsvBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button type="button" class="action" id="qualityDiscordBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button></div><button class="action primary" id="refreshBtn" title="Re-fetch the latest saved GitHub monitor data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L3 9m0-6v6h6M4 13a8 8 0 0 0 14.5 4.6L21 15m0 6v-6h-6"/></svg>Sync GitHub</button></div></div>
     <section id="reportPanel" role="tabpanel" aria-labelledby="tab-inf">
       <div class="statusline"><div id="monitorStatus" class="status warn"><span class="s-dot"></span><span>Loading verified statistics from GitHub…</span></div><div class="timestamps" id="times">Workflow checked: — · Site generated: —</div></div>
       <div id="combatTradesView" data-layer-only="trades">
@@ -582,76 +582,111 @@
       catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();if(!ok){toast('Clipboard blocked. Use CSV export instead.');return;}}
       toast(text.length>2000?'Equipment summary copied. Split into multiple Discord messages if needed.':'Equipment summary copied for Discord.');
     }
-    function buildQualityPNG(items,type,scope){
-      const W=1480,M=36,CW=W-2*M,N=items.length;
-      const H=1050+N*(44*4+76+58*2);
-      const scale=Math.min(2,8192/H);
-      const canvas=document.createElement('canvas');canvas.width=Math.ceil(W*scale);canvas.height=Math.ceil(H*scale);
-      const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Canvas unavailable');c.setTransform(scale,0,0,scale,0,0);
+    const QUALITY_PNG_PAGE_SIZE=4;
+    function buildQualityPNG(items,type,scope,page=1,pages=1,comparisonItems=items){
+      if(!items.length||items.length>QUALITY_PNG_PAGE_SIZE)throw Error('PNG page requires 1–4 pairings');
+      const W=1920,H=1080,S=2,M=36,CW=W-2*M,L=250,N=items.length,C=(CW-L)/N;
+      const canvas=document.createElement('canvas');canvas.width=W*S;canvas.height=H*S;
+      const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Canvas unavailable');c.setTransform(S,0,0,S,0,0);
       const P={bg:'#0b111d',panel:'#172333',head:'#213148',alt:'#142031',line:'#344258',gold:'#f1bf6b',text:'#edf3fb',muted:'#a8b8ce',green:'#79e5a0',red:'#f87171'};
-      const text=(v,x,y,size=14,color=P.text,weight=550,align='left',maxW)=>{c.fillStyle=color;c.font=weight+' '+size+'px system-ui, Segoe UI, sans-serif';c.textAlign=align;c.textBaseline='middle';if(maxW)c.fillText(String(v),x,y,maxW);else c.fillText(String(v),x,y);};
+      const text=(v,x,y,size=16,color=P.text,weight=550,align='left',maxW)=>{c.fillStyle=color;c.font=weight+' '+size+'px system-ui, Segoe UI, sans-serif';c.textAlign=align;c.textBaseline='middle';if(maxW)c.fillText(String(v),x,y,maxW);else c.fillText(String(v),x,y);};
       const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
-      const line=(x,y,w)=>rect(x,y,w,1,P.line);
+      const border=(x,y,w,h,fill=P.panel)=>{rect(x,y,w,h,P.line);rect(x+1,y+1,w-2,h-2,fill);};
+      const line=(y)=>rect(M,y,CW,1,P.line);
+      const col=i=>M+L+i*C;
+      const keys=['awake','mid','high','talent'],labels=['Avg. Awake / 5','Iconic II–III','Iconic IV–V','Special Talent'];
+      const fmt=(key,v)=>key==='awake'?qAwake(v):qPct(v);
+      const color=(key,v,all)=>v==null?P.muted:key==='mid'?P.text:compareWinners(all)[all.findIndex((a)=>a===v)]?P.green:P.text;
+      const sampleStatus=x=>qualitySnapshotStatus(x,type);
       rect(0,0,W,H,P.bg);rect(0,0,W,7,P.gold);
-      text('ROK COMBAT LAB',M,33,16,P.gold,800);
-      text(cfg[type].name+' · Equipment & Inscriptions',M,78,35,P.text,780);
-      text('7 DAYS / OPEN FIELD · '+(scope==='selected'?'SELECTED':'ALL VISIBLE')+' PAIRINGS · '+items.filter(x=>x.build).length+'/'+N+' verified build records',M,112,14,P.muted,650);
-      text('Equipment / inscription data from matching site snapshots · '+simpleDate(state.data[type].lastCheckedAtUTC),M,140,12,P.muted,550);
-      let y=171;
-      function section(title,sub){text(title,M,y,21,P.gold,760);if(sub)text(sub,W-M,y,12,P.muted,500,'right',CW*.65);y+=22;}
-      function table(headers,widths,rowH,draw){
-        rect(M,y,CW,38,P.head);let xx=M;
-        headers.forEach((v,i)=>{text(v,i?xx+widths[i]/2:xx+10,y+19,12,P.muted,730,i?'center':'left',widths[i]-16);xx+=widths[i];});y+=38;
-        items.forEach((item,i)=>{rect(M,y,CW,rowH,i%2?P.alt:P.panel);line(M,y,CW);let px=M;const cy=y+rowH/2;
-          text(pairName(item.id),px+10,cy-7,14,P.text,680,'left',widths[0]-18);
-          text(qualitySnapshotStatus(item,type)+' · '+num(item.s?.uniqueGovernors)+' gov.',px+10,cy+12,10,P.muted,500,'left',widths[0]-18);
-          px+=widths[0];draw(item,i,px,y,rowH,widths.slice(1));y+=rowH;
-        });line(M,y,CW);y+=29;
+      text('ROK COMBAT LAB  /  '+cfg[type].name.toUpperCase(),M,29,17,P.gold,800);
+      text('Equipment & Inscriptions',M,66,34,P.text,780);
+      text('7 DAYS / OPEN FIELD  ·  '+(scope==='selected'?'SELECTED':'ALL VISIBLE')+' PAIRINGS',M,99,15,P.muted,650);
+      text('PAGE '+page+' / '+pages,W-M,29,16,P.gold,800,'right');
+      text('Checked: '+simpleDate(state.data[type].lastCheckedAtUTC),W-M,66,15,P.muted,600,'right');
+      text(comparisonItems.filter(x=>x.build).length+' / '+comparisonItems.length+' verified build records · '+N+' on this page',W-M,99,14,P.muted,550,'right');
+      let y=120;
+      border(M,y,L-6,82,P.head);text('COMMANDER',M+15,y+25,14,P.gold,750);text('Primary → Secondary',M+15,y+48,13,P.muted,550);
+      items.forEach((item,i)=>{const x=col(i)+5,w=C-10;
+        border(x,y,w,82,P.head);
+        text(pairName(item.id),x+w/2,y+20,19,P.text,730,'center',w-24);
+        text(trade(item.s?.tradePercent),x+w/2,y+48,24,item.s?.tradePercent>=100?P.green:item.s?.tradePercent<100?P.red:P.muted,780,'center');
+        text(sampleStatus(item)+' · '+num(item.s?.uniqueGovernors)+' gov. · '+num(item.s?.battles)+' reports',x+w/2,y+69,12,P.muted,550,'center',w-22);
+      });y+=94;
+      function summaryRow(title,sub,extract,metricKeys=keys,metricLabels=labels){
+        const h=65;border(M,y,L-6,h,P.head);text(title,M+13,y+20,17,P.gold,740,'left',L-26);text(sub,M+13,y+43,12,P.muted,550,'left',L-26);
+        items.forEach((item,i)=>{const x=col(i)+5,w=C-10,step=w/metricKeys.length,q=extract(item);border(x,y,w,h,P.panel);
+          metricKeys.forEach((key,j)=>{const cx=x+step*(j+.5),v=q[key],all=comparisonItems.map(a=>extract(a)[key]);
+            if(j)rect(x+j*step,y+9,1,h-18,P.line);
+            text(metricLabels[j],cx,y+16,12,P.muted,650,'center',step-10);
+            text(fmt(key,v),cx,y+40,20,color(key,v,all),760,'center',step-12);
+            if(v!=null){const width=step-24;rect(cx-width/2,y+54,width,3,P.line);rect(cx-width/2,y+54,width*Math.max(0,Math.min(1,v/(key==='awake'?5:100))),3,color(key,v,all)===P.green?P.green:P.gold);}
+          });
+        });y+=h+7;
       }
-      const qFormat=(key,v)=>key==='awake'?qAwake(v):qPct(v);
-      const rankColor=(vals,i)=>compareWinners(vals)[i]?P.green:P.text;
-      const groupWidths=(first,n)=>[first,...Array(n).fill((CW-first)/n)];
-      function metricTable(title,sub,extract,keys,labels){
-        section(title,sub);table(['Commander pairing',...labels],groupWidths(300,keys.length),44,(item,i,x,top,h,widths)=>{
-          keys.forEach((key,j)=>{const values=items.map(v=>extract(v)[key]);const val=values[i];text(key==='trade'?trade(val):qFormat(key,val),x+widths[j]/2,top+h/2,15,val==null?P.muted:key==='mid'?P.text:rankColor(values,i),700,'center');x+=widths[j];});
-        });
+      summaryRow('ALL EQUIPMENT','Including accessories',x=>x.q);
+      summaryRow('WEAPON – BOOTS','6 main slots · weighted',x=>x.core);
+      summaryRow('ACCESSORIES','Both positions combined',x=>x.accessories);
+      summaryRow('INSCRIPTIONS','All armament slots',x=>x.q,['inscription','rareInscription'],['Special','Rare']);
+      const distH=55;border(M,y,L-6,distH,P.head);text('AWAKENING',M+13,y+17,15,P.gold,740);text('Iconic 0 – V distribution',M+13,y+37,12,P.muted,550);
+      items.forEach((item,i)=>{const x=col(i)+5,w=C-10,q=item.q; border(x,y,w,distH,P.panel);
+        if(!q.iconicTotal){text('N/A',x+w/2,y+27,15,P.muted,550,'center');return;}
+        const bw=w-20;let bx=x+10;for(let j=0;j<6;j++){const v=q.sum[j]/q.iconicTotal;rect(bx,y+9,bw*v,10,qualityColors[j]);bx+=bw*v;}
+        const levels=['0','I','II','III','IV','V'];
+        q.sum.forEach((n,j)=>{const cx=x+10+(j+.5)*bw/6;text(levels[j]+' '+ratioPct(n,q.iconicTotal).toFixed(1)+'%',cx,y+34,12,P.text,650,'center',bw/6-3);});
+      });y+=distH+11;
+      function slotSection(title,slots,metricKeys,metricLabels,extract){
+        const headH=36,rowH=27;
+        rect(M,y,CW,headH,P.head);text(title,M+13,y+headH/2,16,P.gold,760);
+        items.forEach((item,i)=>{const x=col(i),step=C/metricKeys.length;metricLabels.forEach((label,j)=>text(label,x+step*(j+.5),y+headH/2,13,P.muted,700,'center',step-10));});
+        y+=headH;
+        slots.forEach((slot,r)=>{
+          rect(M,y,CW,rowH,r%2?P.alt:P.panel);
+          text(slotLabel[slot],M+13,y+rowH/2,14,P.text,650,'left',L-26);
+          items.forEach((item,i)=>{const x=col(i),step=C/metricKeys.length,q=extract(item,slot);rect(x,y,1,rowH,P.line);
+            metricKeys.forEach((key,j)=>{const val=q[key],all=comparisonItems.map(v=>extract(v,slot)[key]);text(fmt(key,val),x+step*(j+.5),y+rowH/2,14,color(key,val,all),650,'center',step-8);});
+          });y+=rowH;
+        });line(y);y+=10;
       }
-      metricTable('Equipment · All Slots','Includes accessories',x=>({...x.q,trade:x.s?.tradePercent}),['trade',...qualityExportMetricKeys],['Trade %','Avg. Awake / 5','Iconic II–III %','Iconic IV–V %','Special Talent %']);
-      metricTable('Weapon – Boots · Average','Six main slots · excludes accessories',x=>x.core,qualityExportMetricKeys,['Avg. Awake / 5','Iconic II–III %','Iconic IV–V %','Special Talent %']);
-      metricTable('Accessories · Both Slots Combined','Pooled accessory observations only',x=>x.accessories,qualityExportMetricKeys,['Avg. Awake / 5','Iconic II–III %','Iconic IV–V %','Special Talent %']);
-      metricTable('Armament Inscriptions','Special + Common / Rare + Common are included',x=>x.q,['inscription','rareInscription'],['Special Inscriptions %','Rare Inscriptions %']);
-      section('Equipment by Slot','A = Avg. Awake · II–III / IV–V = Iconic level shares · T = Special Talent %');
-      table(['Commander pairing',...buildSlots.map(k=>slotLabel[k])],groupWidths(260,buildSlots.length),76,(item,i,x,top,h,widths)=>{
-        buildSlots.forEach((slot,j)=>{const q=qualityMetrics({equipment:{[slot]:item.build?.equipment?.[slot]||{}}});
-          const left=x+9;text('A  '+qAwake(q.awake),left,top+12,11,P.text,550);text('II–III  '+qPct(q.mid),left,top+29,11,P.text,550);text('IV–V  '+qPct(q.high),left,top+46,11,P.text,550);text('T  '+qPct(q.talent),left,top+63,11,P.text,550);x+=widths[j];});
-      });
-      section('Inscriptions by Slot','Share of all recorded armaments');
-      table(['Commander pairing',...armSlots.map(k=>slotLabel[k])],groupWidths(260,armSlots.length),58,(item,i,x,top,h,widths)=>{
-        armSlots.forEach((slot,j)=>{const a=item.build?.armaments?.[slot]||{};text('Special  '+qPct(ratioPct(a.specialCount,a.total)),x+widths[j]/2,top+18,13,P.text,620,'center');text('Rare  '+qPct(ratioPct(a.rareCount,a.total)),x+widths[j]/2,top+40,13,P.text,620,'center');x+=widths[j];});
-      });
-      section('Awakening Distribution','Legendary observations only · each bar totals 100%');
-      table(['Commander pairing','Iconic levels 0 / I / II / III / IV / V'],[300,CW-300],58,(item,i,x,top,h,widths)=>{
-        const q=item.q,bw=widths[0]-24;
-        if(!q.iconicTotal){text('N/A',x+12,top+h/2,14,P.muted);return;}
-        let bx=x+12;for(let j=0;j<6;j++){const v=q.sum[j]/q.iconicTotal;rect(bx,top+9,bw*v,13,qualityColors[j]);bx+=bw*v;}
-        const labels=['0','I','II','III','IV','V'];
-        q.sum.forEach((n,j)=>text(labels[j]+' '+ratioPct(n,q.iconicTotal).toFixed(1)+'%',x+12+j*bw/6,top+39,11,qualityColors[j],680));
-      });
-      text('N/A = unavailable. All percentages are observation-weighted; highlighted values are comparative, not causal.',M,y,12,P.muted);y+=20;
-      text('Source: RoK Battles · https://rokbattles.com/combat-lab',M,y,12,P.muted);y+=23;
-      line(M,y,CW);y+=21;text('Made by Vinc69cmAløT',W-M,y,14,P.gold,760,'right');y+=22;
-      // Crop to the actual content; allocate from a conservative height estimate below.
-      if(y>H)throw Error('Export exceeded image height');
-      const output=document.createElement('canvas');output.width=canvas.width;output.height=Math.ceil(y*scale);const oc=output.getContext('2d',{alpha:false});if(!oc)throw Error('Canvas unavailable');oc.drawImage(canvas,0,0);return output;
+      slotSection('EQUIPMENT BY SLOT',buildSlots,keys,['Awake / 5','II–III %','IV–V %','Talent %'],(item,slot)=>qualityMetrics({equipment:{[slot]:item.build?.equipment?.[slot]||{}}}));
+      slotSection('INSCRIPTIONS BY SLOT',armSlots,['inscription','rareInscription'],['Special %','Rare %'],(item,slot)=>{const a=item.build?.armaments?.[slot]||{};return {inscription:ratioPct(a.specialCount,a.total),rareInscription:ratioPct(a.rareCount,a.total)};});
+      if(y>H-56)throw Error('Landscape export content exceeds page');
+      line(H-49);text('N/A = unavailable · Awakening shares use legendary observations · Special / Rare include their + Common variants.',M,H-32,12,P.muted,500,'left',CW-300);
+      text('Green = highest observed value in export scope (excluding II–III) · Source: RoK Battles',M,H-14,12,P.muted,500,'left',CW-300);
+      text('Made by Vinc69cmAløT',W-M,H-24,15,P.gold,750,'right');
+      return canvas;
+    }
+    // Store-only ZIP, no remote library and no repeated browser download prompts.
+    function qualityZip(files){
+      const encoder=new TextEncoder(),table=new Uint32Array(256);
+      for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;table[i]=c>>>0;}
+      const crc32=bytes=>{let c=0xffffffff;for(const byte of bytes)c=table[(c^byte)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+      const locals=[],central=[];let offset=0,centralSize=0;
+      for(const file of files){const name=encoder.encode(file.name),data=file.bytes,crc=crc32(data);
+        const local=new Uint8Array(30+name.length),l=new DataView(local.buffer);
+        l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,name.length,true);local.set(name,30);
+        const dir=new Uint8Array(46+name.length),d=new DataView(dir.buffer);
+        d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);dir.set(name,46);
+        locals.push(local,data);central.push(dir);offset+=local.length+data.length;centralSize+=dir.length;
+      }
+      const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+      return new Blob([...locals,...central,end],{type:'application/zip'});
     }
     async function exportQualityPNG(){
       const scope=$('qualityExportScope').value,type=state.active,items=qualityExportItems(scope);
       if(!items.some(x=>x.build)){toast('No verified build data to export.');return;}
       qualityExportBusy=true;updateQualityExportControls();const btn=$('qualityPngBtn'),label=btn.innerHTML;btn.textContent='Creating PNG…';
       try{
-        const canvas=buildQualityPNG(items,type,scope);
-        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'));
-        qualityDownload(blob,qualityFileName(type,'png',scope));toast(items.length+' pairings exported as high-resolution PNG.');
+        const pages=Math.ceil(items.length/QUALITY_PNG_PAGE_SIZE),files=[],base=qualityFileName(type,'png',scope).replace(/\.png$/,'');
+        for(let i=0;i<pages;i++){
+          const canvas=buildQualityPNG(items.slice(i*QUALITY_PNG_PAGE_SIZE,(i+1)*QUALITY_PNG_PAGE_SIZE),type,scope,i+1,pages,items);
+          const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'));
+          if(pages===1){qualityDownload(blob,base+'_Landscape.png');}
+          else files.push({name:base+'_Page_'+String(i+1).padStart(2,'0')+'.png',bytes:new Uint8Array(await blob.arrayBuffer())});
+          canvas.width=0;canvas.height=0;
+        }
+        if(pages>1)qualityDownload(qualityZip(files),base+'_Landscape.zip');
+        toast(pages===1?'Landscape PNG exported (3840 × 2160).':pages+' landscape PNG pages exported in one ZIP.');
       }catch(e){console.error(e);toast('Equipment PNG export failed: '+(e.message||e));}
       finally{qualityExportBusy=false;btn.innerHTML=label;updateQualityExportControls();}
     }

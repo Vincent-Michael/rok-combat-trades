@@ -80,6 +80,7 @@
     [data-layer-only][hidden]{display:none!important}.topbar-inner{flex-wrap:wrap}.layer-nav{display:flex;gap:6px;align-items:center;padding:5px;border:1px solid #354258;background:#152030;border-radius:11px}.layer-nav a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 13px;border:1px solid transparent;border-radius:7px;color:#b8c6da;font-size:12px;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s}.layer-nav a:hover{text-decoration:none;background:#27374b;color:#f1f5fa}.layer-nav a[aria-current="page"]{background:#463722;border-color:#a68049;color:#ffe0a4;box-shadow:0 2px 6px #0002}.layer-nav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.layer-intro{min-width:0}.layer-equipment .hero{padding-bottom:10px}.layer-equipment .report-toolbar{margin-top:16px}.layer-equipment .section#buildQualitySection{margin-top:8px}@media(max-width:850px){.topbar-inner .layer-nav{order:3;flex:1 0 100%;justify-content:stretch}.layer-nav a{flex:1;text-align:center}.topbar-inner{gap:10px}}@media(max-width:450px){.layer-nav a{padding:9px 5px;font-size:11px;gap:5px}}
     .quality-export-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.quality-export-actions .quality-select{min-height:39px}.quality-export-actions .section-sub{font-weight:700;color:var(--muted)}@media(max-width:680px){.quality-export-actions{width:100%}.quality-export-actions .action{flex:1;justify-content:center}.quality-export-actions .quality-select{flex:1}}
     .build-version{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:6px 9px;border:1px solid #48536a;border-radius:7px;background:#172333;color:#dce7f5;font-size:11px;font-variant-numeric:tabular-nums;font-weight:700}.build-version:hover{border-color:var(--gold-muted);color:var(--gold);text-decoration:none}.build-version-label{color:var(--gold);font-weight:780}.build-version-sha{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--muted)}.footer-build{font-variant-numeric:tabular-nums;color:var(--muted)}@media(max-width:680px){.topbar-inner .top-right{flex-wrap:wrap;justify-content:flex-end;gap:6px}.build-version{padding:5px 7px}.build-version-sha{font-size:9px}}
+    .trend-picker{background:#121d2c;border:1px solid var(--stroke);border-radius:14px;padding:16px 21px 12px;margin:0 0 15px}.trend-picker-head,.trend-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 11px}.trend-picker-head h3,.trend-chart-head h3{margin:0;font-size:14px;font-weight:750;color:var(--text)}.trend-picker-actions{display:flex;gap:7px;flex-wrap:wrap}.trend-picker .trend-legend{margin-bottom:0}.trend-picker .trend-hint{margin-bottom:8px}.trend-chart-head{padding-bottom:10px;border-bottom:1px solid #344258;margin-bottom:12px}.trend-chart-head h3{color:var(--gold)}@media(max-width:610px){.trend-picker{padding:12px}.trend-picker-actions{width:100%}.trend-picker-actions button{flex:1}}
   </style>
 </head>
 <body>
@@ -104,15 +105,20 @@
         <div class="section-head">
           <h2 id="trendHeading">Trade Efficiency — Last 7 Days</h2>
           <div class="trend-controls">
-            <button type="button" class="trend-back" id="trendBack" aria-label="Select all commander pairings" disabled>↺ Select all pairs</button>
-            <button type="button" class="trend-deselect" id="trendDeselect" aria-label="Deselect all commander pairings">× Deselect all pairs</button>
             <label class="trend-guide" for="trendDays">Compare</label><select class="trend-select" id="trendDays" aria-label="Trade history comparison period"><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>
             <label class="trend-guide" for="trendMetric">Show</label><select class="trend-select" id="trendMetric" aria-label="Trade history measurement"><option value="trade">Trade %</option><option value="delta">Change (Δ pp)</option></select>
           </div>
         </div>
-        <div class="trend-card">
+        <div class="trend-picker">
+          <div class="trend-picker-head"><h3>Select commander pairings</h3><div class="trend-picker-actions">
+            <button type="button" class="trend-back" id="trendBack" aria-label="Select all commander pairings" disabled>↺ Select all pairs</button>
+            <button type="button" class="trend-deselect" id="trendDeselect" aria-label="Deselect all commander pairings">× Deselect all pairs</button>
+          </div></div>
           <p class="trend-hint" id="trendHint">All pairings are selected. Click any pairing below to hide or show its line.</p>
           <div class="trend-legend" id="trendLegend" role="group" aria-label="Select pairings to display"></div>
+        </div>
+        <div class="trend-card">
+          <div class="trend-chart-head"><h3>Trade Efficiency Chart</h3><span class="section-sub" id="trendAxisInfo">Trade % · up to 200%</span></div>
           <div class="trend-summary" id="trendSummary" role="status">Loading 7-day trade history from GitHub…</div>
           <div class="trend-scroller" id="trendGraphic"><div class="empty">Loading recorded site snapshots…</div></div>
           <p class="trend-foot" id="trendFoot">7-day rolling window · 7-day Open Field snapshots. Each point comes from RoK Battles site generations recorded in GitHub.</p>
@@ -274,10 +280,22 @@
       let ymin=Math.floor((rawMin-pad)/tick)*tick,ymax=Math.ceil((rawMax+pad)/tick)*tick;
       if(metric==='delta'){ymin=Math.min(ymin,0);ymax=Math.max(ymax,0);}
       if(ymax-ymin<tick){ymin-=tick;ymax+=tick;}
+      // Use consistent 25-point trade ticks with a 200% top, expanding only for actual outliers.
+      if(metric==='trade'){
+        ymin=Math.min(75,Math.floor((rawMin-pad)/25)*25);
+        ymin=Math.max(0,ymin);
+        ymax=Math.max(200,Math.ceil(rawMax/25)*25);
+      }
       let xmin=Math.min(...times),xmax=Math.max(...times);
       const xpad=Math.max((xmax-xmin)*.035,6*60*60*1000);
       xmin-=xpad;xmax+=xpad;
       return{xmin,xmax,ymin,ymax,points};
+    }
+    function historyYTicks(bounds,metric,divisions=5){
+      if(metric!=='trade')return Array.from({length:divisions+1},(_,i)=>bounds.ymin+(bounds.ymax-bounds.ymin)*i/divisions);
+      const step=Math.max(25,Math.ceil((bounds.ymax-bounds.ymin)/250)*25);
+      const ticks=[bounds.ymin];for(let v=Math.ceil((bounds.ymin+1)/step)*step;v<bounds.ymax;v+=step)ticks.push(v);
+      ticks.push(bounds.ymax);return ticks;
     }
     function renderTrend(){
       const type=state.active,days=state.trendDays,{series,all,metric}=historyView(type);
@@ -295,6 +313,7 @@
       const active=series.filter(s=>s.points.length);
       const allPoints=active.flatMap(s=>s.points),bounds=historyBounds(active,metric);
       const status=$('trendSummary'),svgRoot=$('trendGraphic'),legend=$('trendLegend'),foot=$('trendFoot');
+      $('trendAxisInfo').textContent=metric==='trade'?'Trade % · '+(bounds?.ymax??200)+'% upper axis':'Change (Δ pp) · dynamic axis';
       $('trendBack').disabled=selectedCount===all.length;
       $('trendDeselect').disabled=selectedCount===0;
       $('trendHint').textContent=`${selectedCount} of ${all.length} pairings selected · Click any pairing to hide or show its line, or use “Select all pairs” and “Deselect all pairs”.`;
@@ -330,8 +349,8 @@
       const sx=x=>left+(x-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
       const sy=y=>top+(bounds.ymax-y)/(bounds.ymax-bounds.ymin)*ph;
       let svg=`<svg class="trend-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg[type].name)} ${metric==='trade'?'trade efficiency percentage':'trade change in percentage points'} over recorded observations within the last ${days} days">`;
-      for(let i=0;i<=5;i++){
-        const yValue=bounds.ymin+(bounds.ymax-bounds.ymin)*i/5,py=sy(yValue);
+      for(const yValue of historyYTicks(bounds,metric)){
+        const py=sy(yValue);
         svg+=`<line x1="${left}" x2="${W-right}" y1="${py.toFixed(2)}" y2="${py.toFixed(2)}" stroke="#43516a" stroke-width="1" opacity=".68"/>`;
         svg+=`<text x="${left-12}" y="${(py+4).toFixed(2)}" text-anchor="end" fill="#a6b8cd" font-size="12">${(Math.abs(yValue)<.00001?0:yValue).toFixed(Math.abs(bounds.ymax-bounds.ymin)<2?2:Math.abs(bounds.ymax-bounds.ymin)<10?1:0)}${metric==='trade'?'%':''}</text>`;
       }
@@ -927,10 +946,12 @@
         const x1=RIGHT+84,x2=RIGHT+COL-35,y1=TOP_Y+64,y2=TOP_Y+253,pw=x2-x1,ph=y2-y1;
         const mapX=tm=>x1+(tm-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
         const mapY=v=>y1+(bounds.ymax-v)/(bounds.ymax-bounds.ymin)*ph;
-        for(let i=0;i<=4;i++){
-          const v=bounds.ymin+(bounds.ymax-bounds.ymin)*i/4,py=mapY(v);
+        for(const v of historyYTicks(bounds,metric,4)){
+          const py=mapY(v);
           stroke(x1,py,x2,py,'#455974',1);
           txt((Math.abs(v)<.00001?0:v).toFixed(bounds.ymax-bounds.ymin<2?2:bounds.ymax-bounds.ymin<10?1:0)+(metric==='trade'?'%':''),x1-11,py,12,P.muted,540,'right');
+        }
+        for(let i=0;i<=4;i++){
           const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/4,px=mapX(tm);
           c.save();c.setLineDash([3,5]);stroke(px,y1,px,y2,'#364c66',1);c.restore();
           txt(historyDate(tm),px,y2+23,12,P.muted,550,'center');
@@ -1135,10 +1156,12 @@
         const lx=x+73,rx=x+w-32,ty=y+62,by=ty+275,pw=rx-lx,ph=by-ty;
         const sx=tm=>lx+(tm-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
         const sy=v=>ty+(bounds.ymax-v)/(bounds.ymax-bounds.ymin)*ph;
-        for(let i=0;i<=5;i++){
-          const v=bounds.ymin+(bounds.ymax-bounds.ymin)*i/5,py=sy(v);
+        for(const v of historyYTicks(bounds,metric)){
+          const py=sy(v);
           line(lx,py,rx,py,'#42516a',.8);
           t((Math.abs(v)<.005?'0':v.toFixed(bounds.ymax-bounds.ymin<2?2:bounds.ymax-bounds.ymin<10?1:0))+(metric==='trade'?'%':''),lx-13,py,11,P.muted2,580,'right');
+        }
+        for(let i=0;i<=5;i++){
           const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/5,px=sx(tm);
           c.save();c.setLineDash([3,5]);line(px,ty,px,by,'#40506a',.8);c.restore();
           t(historyDate(tm),px,by+22,11,P.muted2,600,'center');

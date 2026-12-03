@@ -82,6 +82,7 @@
     .build-version{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:6px 9px;border:1px solid #48536a;border-radius:7px;background:#172333;color:#dce7f5;font-size:11px;font-variant-numeric:tabular-nums;font-weight:700}.build-version:hover{border-color:var(--gold-muted);color:var(--gold);text-decoration:none}.build-version-label{color:var(--gold);font-weight:780}.build-version-sha{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--muted)}.footer-build{font-variant-numeric:tabular-nums;color:var(--muted)}@media(max-width:680px){.topbar-inner .top-right{flex-wrap:wrap;justify-content:flex-end;gap:6px}.build-version{padding:5px 7px}.build-version-sha{font-size:9px}}
     .trend-picker{background:#121d2c;border:1px solid var(--stroke);border-radius:14px;padding:16px 21px 12px;margin:0 0 15px}.trend-picker-head,.trend-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 11px}.trend-picker-head h3,.trend-chart-head h3{margin:0;font-size:14px;font-weight:750;color:var(--text)}.trend-picker-actions{display:flex;gap:7px;flex-wrap:wrap}.trend-picker .trend-legend{margin-bottom:0}.trend-picker .trend-hint{margin-bottom:8px}.trend-chart-head{padding-bottom:10px;border-bottom:1px solid #344258;margin-bottom:12px}.trend-chart-head h3{color:var(--gold)}@media(max-width:610px){.trend-picker{padding:12px}.trend-picker-actions{width:100%}.trend-picker-actions button{flex:1}}
     .trend-point-info{margin:8px 0 0;padding:13px 15px;border:1px solid #40516a;background:#111c2a;border-radius:11px;min-height:50px}.trend-point-empty{font-size:12px;color:var(--muted)}.trend-point-detail{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.trend-point-name{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:750}.trend-point-stamp{font-size:11px;color:var(--muted);margin:4px 0 0 16px}.trend-point-swatch{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.trend-point-kpis{display:flex;gap:20px;align-items:center;flex-wrap:wrap;flex:1;justify-content:flex-end}.trend-point-kpi{display:grid;gap:4px;min-width:110px}.trend-point-kpi small{font-size:10px;color:var(--muted)}.trend-point-kpi strong{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.2}.trend-point-kpi strong.pos{color:#79e5a0}.trend-point-kpi strong.neg{color:#f87171}.trend-point-close{padding:5px 9px;min-height:30px;font-size:12px}.trend-point-note{font-size:10px;color:var(--muted);margin-top:7px}@media(max-width:680px){.trend-point-kpis{justify-content:flex-start;gap:12px;width:100%}.trend-point-kpi{min-width:95px}}
+    .trend-chart-wrap{position:relative;min-width:0}.trend-point-popup[hidden]{display:none!important}.trend-point-popup{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:min(300px,calc(100% - 12px));padding:12px 14px;border:1px solid #c39e64;background:#101b2a;color:#ecf0f6;border-radius:9px;box-shadow:0 6px 25px #0009;font-size:12px;line-height:1.45}.trend-point-popup b{display:block;color:#f1bf6b;font-size:13px;margin-bottom:3px}.trend-point-popup .point-popup-date{color:#a1aec2;font-size:10px;margin-bottom:8px}.trend-point-popup .point-popup-row{display:flex;justify-content:space-between;gap:15px;margin-top:3px}.trend-point-popup strong{font-variant-numeric:tabular-nums}.trend-point-popup .pos{color:#79e5a0}.trend-point-popup .neg{color:#f87171}.trend-plot [data-trend-point]{pointer-events:all}.trend-plot .trend-line{pointer-events:none}
   </style>
 </head>
 <body>
@@ -121,7 +122,7 @@
         <div class="trend-card">
           <div class="trend-chart-head"><h3>Trade Efficiency Chart</h3><span class="section-sub" id="trendAxisInfo">Trade % · up to 200%</span></div>
           <div class="trend-summary" id="trendSummary" role="status">Loading 7-day trade history from GitHub…</div>
-          <div class="trend-scroller" id="trendGraphic"><div class="empty">Loading recorded site snapshots…</div></div>
+          <div class="trend-chart-wrap" id="trendChartWrap"><div class="trend-scroller" id="trendGraphic"><div class="empty">Loading recorded site snapshots…</div></div><div class="trend-point-popup" id="trendPointPopup" hidden role="status"></div></div>
           <div class="trend-point-info" id="trendPointInfo" aria-live="polite"><div class="trend-point-empty">Click a data point to see its Trade % and change in percentage points.</div></div>
           <p class="trend-foot" id="trendFoot">7-day rolling window · 7-day Open Field snapshots. Each point comes from RoK Battles site generations recorded in GitHub.</p>
         </div>
@@ -300,26 +301,46 @@
       ticks.push(bounds.ymax);return ticks;
     }
     const trendPointSelection={inf:null,cav:null,arch:null};
+    let renderedTrendSeries=[];
     function trendPointDetails(series,id,time){
       const s=series.find(v=>v.id===id);if(!s)return null;
       const i=s.points.findIndex(p=>p.time===time);if(i<0)return null;
       const point=s.points[i],previous=i>0?s.points[i-1]:null;
       return {s,point,previous,step:previous?point.trade-previous.trade:null,net:point.trade-s.baseline,gap:previous&&point.time-previous.time>36*60*60*1000};
     }
+    function positionTrendPopup(point){
+      const popup=$('trendPointPopup'),wrap=$('trendChartWrap');
+      if(!point||popup.hidden)return;
+      const r=point.getBoundingClientRect(),w=wrap.getBoundingClientRect(),p=popup.getBoundingClientRect();
+      let x=r.left+r.width/2-w.left+14,y=r.top+r.height/2-w.top-p.height-12;
+      if(x+p.width>w.width-6)x=r.left-w.left-p.width-12;
+      if(y<6)y=r.bottom-w.top+12;
+      popup.style.left=Math.max(6,Math.min(x,w.width-p.width-6))+'px';
+      popup.style.top=Math.max(6,y)+'px';
+    }
     function renderTrendPoint(series){
-      const type=state.active,root=$('trendPointInfo'),selection=trendPointSelection[type];
+      const type=state.active,root=$('trendPointInfo'),popup=$('trendPointPopup'),selection=trendPointSelection[type];
       const d=selection?trendPointDetails(series,selection.id,selection.time):null;
-      if(!d){trendPointSelection[type]=null;root.innerHTML='<div class="trend-point-empty">Click a data point to see its Trade % and change in percentage points.</div>';}
+      if(!d){trendPointSelection[type]=null;popup.hidden=true;root.innerHTML='<div class="trend-point-empty">Click a data point to see its Trade % and change in percentage points.</div>';}
       else {
         const {s,point,previous,step,net,gap}=d;
         const pp=v=>v===null?'N/A':deltaText(v)+' pp';
         root.innerHTML='<div class="trend-point-detail"><div><div class="trend-point-name"><i class="trend-point-swatch" style="background:'+s.color+'"></i>'+esc(s.name)+'</div><div class="trend-point-stamp">'+esc(historyStamp(point.time))+'</div></div><div class="trend-point-kpis"><div class="trend-point-kpi"><small>Trade Efficiency</small><strong>'+trade(point.trade)+'</strong></div><div class="trend-point-kpi"><small>Δ vs previous point</small><strong class="'+deltaCls(step)+'">'+pp(step)+'</strong></div><div class="trend-point-kpi"><small>Δ since first point</small><strong class="'+deltaCls(net)+'">'+pp(net)+'</strong></div><div class="trend-point-kpi"><small>Battle reports</small><strong>'+num(point.reports)+'</strong></div></div><button type="button" class="action trend-point-close" data-clear-trend-point aria-label="Clear selected data point">×</button></div><div class="trend-point-note">'+(previous?'Previous observation: '+esc(historyStamp(previous.time))+' · '+trade(previous.trade)+(gap?' · Gap greater than 36 hours':''):'First recorded observation in this period; no previous point available.')+'</div>';
       }
-      $('trendGraphic').querySelectorAll('[data-trend-point]').forEach(node=>node.setAttribute('aria-pressed',String(!!d&&node.dataset.trendPoint===d.s.id&&Number(node.dataset.trendTime)===d.point.time)));
+      let anchor=null;
+      $('trendGraphic').querySelectorAll('[data-trend-point]').forEach(node=>{
+        const on=!!d&&node.getAttribute('data-trend-point')===d.s.id&&Number(node.getAttribute('data-trend-time'))===d.point.time;
+        node.setAttribute('aria-pressed',String(on));if(on)anchor=node;
+      });
+      if(d&&anchor){
+        const {s,point,step,net}=d,pp=v=>v===null?'N/A':deltaText(v)+' pp';
+        popup.innerHTML='<b>'+esc(s.name)+'</b><div class="point-popup-date">'+esc(historyStamp(point.time))+'</div><div class="point-popup-row"><span>Trade Efficiency</span><strong>'+trade(point.trade)+'</strong></div><div class="point-popup-row"><span>Δ vs previous</span><strong class="'+deltaCls(step)+'">'+pp(step)+'</strong></div><div class="point-popup-row"><span>Δ since first</span><strong class="'+deltaCls(net)+'">'+pp(net)+'</strong></div>';
+        popup.hidden=false;positionTrendPopup(anchor);
+      }else popup.hidden=true;
     }
     function selectTrendPoint(target){
-      const id=target.dataset.trendPoint,time=Number(target.dataset.trendTime);
-      const series=historyView().series;
+      const id=target.getAttribute('data-trend-point'),time=Number(target.getAttribute('data-trend-time'));
+      const series=renderedTrendSeries;
       if(!trendPointDetails(series,id,time))return;
       trendPointSelection[state.active]={id,time};renderTrendPoint(series);
     }
@@ -337,6 +358,7 @@
       });
       const selectedCount=all.filter(s=>selectedIds.has(s.id)).length;
       const active=series.filter(s=>s.points.length);
+      renderedTrendSeries=active;
       const allPoints=active.flatMap(s=>s.points),bounds=historyBounds(active,metric);
       const status=$('trendSummary'),svgRoot=$('trendGraphic'),legend=$('trendLegend'),foot=$('trendFoot');
       $('trendAxisInfo').textContent=metric==='trade'?'Trade % · '+(bounds?.ymax??200)+'% upper axis':'Change (Δ pp) · dynamic axis';
@@ -863,9 +885,24 @@
     $('trendBack').addEventListener('click',()=>{state.trendSelected[state.active]=null;renderTrend();});
     $('trendDeselect').addEventListener('click',()=>{state.trendSelected[state.active]=[];renderTrend();});
     $('trendLegend').addEventListener('click',e=>{const item=e.target.closest('button[data-trend-id]');if(item)toggleTrendPair(item.dataset.trendId);});
-    $('trendGraphic').addEventListener('click',e=>{const point=e.target.closest('[data-trend-point]');if(point)selectTrendPoint(point);});
+    function nearestTrendPoint(nodes,x,y,maxDistance=14){
+      let nearest=null,best=maxDistance*maxDistance;
+      for(const node of nodes){
+        const r=node.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y,d=dx*dx+dy*dy;
+        if(d<=best){nearest=node;best=d;}
+      }
+      return nearest;
+    }
+    $('trendGraphic').addEventListener('click',e=>{
+      const root=$('trendGraphic'),target=e.target;
+      const exact=target.closest?.('[data-trend-point]');
+      const point=exact||nearestTrendPoint(root.querySelectorAll('[data-trend-point]'),e.clientX,e.clientY);
+      if(point)selectTrendPoint(point);
+    });
+    $('trendGraphic').addEventListener('scroll',()=>{const anchor=$('trendGraphic').querySelector('[data-trend-point][aria-pressed="true"]');if(anchor)positionTrendPopup(anchor);});
+    window.addEventListener('resize',()=>{const anchor=$('trendGraphic').querySelector('[data-trend-point][aria-pressed="true"]');if(anchor)positionTrendPopup(anchor);});
     $('trendGraphic').addEventListener('keydown',e=>{const point=e.target.closest('[data-trend-point]');if(point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectTrendPoint(point);}});
-    $('trendPointInfo').addEventListener('click',e=>{if(e.target.closest('[data-clear-trend-point]')){trendPointSelection[state.active]=null;renderTrendPoint(historyView().series);}});
+    $('trendPointInfo').addEventListener('click',e=>{if(e.target.closest('[data-clear-trend-point]')){trendPointSelection[state.active]=null;renderTrendPoint(renderedTrendSeries);}});
         // Dependency-free PNG exporter uses only data retrieved from GitHub in this session.
     // Screenshot creation requires a successful dataset fetch.
 

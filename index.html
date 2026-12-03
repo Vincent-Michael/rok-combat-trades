@@ -431,6 +431,10 @@
       if(!all(e=>Array.isArray(e.iconicCounts)&&e.iconicCounts.length===6)){q.awake=null;q.mid=null;q.high=null;}
       return q;
     }
+    // The source reports the two accessory positions as one pooled slot.
+    function accessoryMetrics(b){
+      return qualityMetrics({equipment:b?.equipment?.accessories?{accessories:b.equipment.accessories}:{}});
+    }
     function renderQuality(){
       const type=state.active,items=selected().map(x=>({...x,build:verifiedBuild(x.s)})).map(x=>({...x,q:qualityMetrics(x.build)}));
       const coverage=items.filter(x=>x.build).length;
@@ -481,15 +485,18 @@
       const heroes=selectedItems.map((x,i)=>'<div class="qc-hero '+(tradeWins[i]?'qc-best':'')+'"><div class="qc-pair-name">'+esc(pairName(x.id))+'</div><div class="qc-pair-meta">'+(x.s?num(x.s.uniqueGovernors)+' governors · '+num(x.s.battles)+' reports':'No verified snapshot')+'</div><div class="qc-trade '+cls(tradeValues[i])+'">'+trade(tradeValues[i])+'</div><div class="qc-trade-label">Trade efficiency</div><button class="action qdetail-btn" type="button" data-quality-pair="'+esc(x.id)+'">Full details ↗</button></div>').join('');
       const core=selectedItems.map(x=>coreEquipmentMetrics(x.build));
       const coreValue=key=>core.map(q=>q[key]);
+      const accessories=selectedItems.map(x=>accessoryMetrics(x.build));
+      const accessoryValue=key=>accessories.map(q=>q[key]);
       const groups=[
         {title:'Equipment · All Slots',symbol:'shield',metrics:[['Avg. Awakening',value('awake'),v=>v==null?'N/A':qAwake(v)+' / 5',5],['Iconic II–III',value('mid'),qPct,100],['Iconic IV–V',value('high'),qPct,100],['Special Talent',value('talent'),qPct,100]]},
         {title:'Weapon – Boots · Average (6 Slots)',symbol:'shield',metrics:[['Avg. Awakening',coreValue('awake'),v=>v==null?'N/A':qAwake(v)+' / 5',5],['Iconic II–III',coreValue('mid'),qPct,100],['Iconic IV–V',coreValue('high'),qPct,100],['Special Talent',coreValue('talent'),qPct,100]]},
+        {title:'Accessories · Both Slots Combined',symbol:'accessory',metrics:[['Avg. Awakening',accessoryValue('awake'),v=>v==null?'N/A':qAwake(v)+' / 5',5],['Iconic II–III',accessoryValue('mid'),qPct,100],['Iconic IV–V',accessoryValue('high'),qPct,100],['Special Talent',accessoryValue('talent'),qPct,100]]},
         {title:'Armaments',symbol:'scroll',metrics:[['Special Inscriptions',value('inscription'),qPct,100,'Armaments with a Special inscription'],['Rare Inscriptions',value('rareInscription'),qPct,100,'Armaments with a Rare inscription']]}
       ];
-      const sectionIcon=symbol=>symbol==='shield'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7l9-4Z"/></svg>':'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h12a3 3 0 0 1 3 3v2h-4M7 3a3 3 0 0 1 3 3v13a2 2 0 0 0 2 2h7a3 3 0 0 0 3-3v-2H10M7 3a3 3 0 0 0-3 3v2h3"/></svg>';
+      const sectionIcon=symbol=>symbol==='accessory'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 8 4-5h10l4 5-9 13L3 8Zm0 0h18M7 3l5 18 5-18"/></svg>':symbol==='shield'?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7l9-4Z"/></svg>':'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h12a3 3 0 0 1 3 3v2h-4M7 3a3 3 0 0 1 3 3v13a2 2 0 0 0 2 2h7a3 3 0 0 0 3-3v-2H10M7 3a3 3 0 0 0-3 3v2h3"/></svg>';
       const groupHTML=g=>{const wins=g.metrics.map(m=>m[0]==='Iconic II–III'?m[1].map(()=>false):compareWinners(m[1]));return '<div class="qc-section-title">'+sectionIcon(g.symbol)+g.title+'</div><div class="qc-stat-group"><div class="qc-group-grid">'+selectedItems.map((_,i)=>'<div class="qc-metric-card">'+g.metrics.map(([label,vals,format,scale,description],j)=>{const v=vals[i],wide=g.metrics.length%2===1&&j===g.metrics.length-1;return '<div class="qc-stat '+(wins[j][i]?'best ':'')+(v==null?'na ':'')+(wide?'qc-wide':'')+'"><div class="qc-stat-label">'+label+'</div><div class="qc-stat-number">'+format(v)+'</div>'+(description?'<div class="qc-stat-description">'+description+'</div>':'')+(v!=null?'<div class="qbar"><span style="width:'+Math.max(0,Math.min(100,v/scale*100))+'%"></span></div>':'')+'</div>';}).join('')+'</div>').join('')+'</div></div>';};
       const awakeHTML='<div class="qc-section-title">Awakening Distribution</div><div class="qc-stat-group"><div class="qc-group-grid">'+selectedItems.map(x=>'<div class="qc-awake-card">'+(x.q.iconicTotal?'<div class="quality-dist">'+x.q.sum.map((n,i)=>'<span title="'+['None','I','II','III','IV','V'][i]+': '+qPct(ratioPct(n,x.q.iconicTotal))+'" style="width:'+ratioPct(n,x.q.iconicTotal)+'%;background:'+qualityColors[i]+'"></span>').join('')+'</div><div class="qc-awake-levels">'+x.q.sum.map((n,i)=>'<span><i style="background:'+qualityColors[i]+'"></i>'+['0','I','II','III','IV','V'][i]+' '+ratioPct(n,x.q.iconicTotal).toFixed(1)+'%</span>').join('')+'</div><div class="qminor" style="margin-top:9px">'+num(x.q.iconicTotal)+' legendary observations</div>':'<div class="qminor">No verified distribution</div>')+'</div>').join('')+'</div></div>';
-      let html='<div class="qc-dashboard"><div class="qc-head"><div><h3>Build Comparison</h3><p>7 Days / Open Field · Equipment &amp; Armament Quality</p></div><div class="qminor">'+selectedItems.length+' selected</div></div><div class="qc-scroll" style="--pairs:'+selectedItems.length+'"><div class="qc-grid qc-top">'+heroes+'</div><div class="qc-section-break"></div>'+groupHTML(groups[0])+'<div class="qc-section-break"></div>'+groupHTML(groups[1])+awakeHTML+'<div class="qc-section-break"></div>'+groupHTML(groups[2])+'</div><div class="qc-foot">Green numbers indicate the highest observed value among the selected pairs, not a causal ranking. Weapon – Boots averages use all six main slots, weighted by recorded pieces, excluding accessories. Missing values are excluded.</div></div>';
+      let html='<div class="qc-dashboard"><div class="qc-head"><div><h3>Build Comparison</h3><p>7 Days / Open Field · Equipment &amp; Armament Quality</p></div><div class="qminor">'+selectedItems.length+' selected</div></div><div class="qc-scroll" style="--pairs:'+selectedItems.length+'"><div class="qc-grid qc-top">'+heroes+'</div><div class="qc-section-break"></div>'+groupHTML(groups[0])+'<div class="qc-section-break"></div>'+groupHTML(groups[1])+'<div class="qc-section-break"></div>'+groupHTML(groups[2])+awakeHTML+'<div class="qc-section-break"></div>'+groupHTML(groups[3])+'</div><div class="qc-foot">Green numbers indicate the highest observed value among the selected pairs, not a causal ranking. Weapon – Boots averages use all six main slots, weighted by recorded pieces, excluding accessories. Accessories shows the two accessory positions pooled by the source, not individual accessory identities. Missing values are excluded.</div></div>';
       const slotTable=(slots,arm)=>table([...slots,...(arm?[]:['coreAverage'])].map(slot=>{const ms=selectedItems.map(x=>arm?(()=>{const a=x.build?.armaments?.[slot]||{};return [ratioPct(a.specialCount,a.total),ratioPct(a.rareCount,a.total)];})():(()=>{const q=slot==='coreAverage'?coreEquipmentMetrics(x.build):qualityMetrics({equipment:{[slot]:x.build?.equipment?.[slot]||{}}});return [q.awake,q.mid,q.high,q.talent];})());const labels=arm?['Special','Rare']:['Avg. Awake','Iconic II–III','Iconic IV–V','Talent'];const wins=labels.map((label,j)=>label==='Iconic II–III'?ms.map(()=>false):compareWinners(ms.map(m=>m[j])));return '<tr'+(slot==='coreAverage'?' class="qc-core-average"':'')+'><td class="qmetric">'+(slot==='coreAverage'?'Weapon – Boots · Avg.':slotLabel[slot])+'</td>'+ms.map((m,i)=>'<td class="num"><div class="qcell-stack">'+m.map((v,j)=>'<span class="'+(wins[j][i]?'qwinner':'')+'"><span class="qminor" style="display:inline">'+labels[j]+' </span>'+(j===0&&!arm?qAwake(v):qPct(v))+'</span>').join('')+'</div></td>').join('')+'</tr>';}).join(''));
       html+='<div class="qc-detail-wrap"><details class="quality-detail"><summary class="quality-open">Compare equipment slots</summary><h4>Equipment by slot</h4>'+slotTable(buildSlots,false)+'</details><details class="quality-detail"><summary class="quality-open">Compare armament slots</summary><h4>Armaments by slot</h4>'+slotTable(armSlots,true)+'</details></div>';
       root.innerHTML=html;
@@ -511,7 +518,7 @@
       const ids=new Set(qualityUI.compare[state.active]||[]);
       return selected().filter(x=>scope!=='selected'||ids.has(x.id)).map(x=>{
         const build=verifiedBuild(x.s);
-        return {...x,build,q:qualityMetrics(build),core:coreEquipmentMetrics(build)};
+        return {...x,build,q:qualityMetrics(build),core:coreEquipmentMetrics(build),accessories:accessoryMetrics(build)};
       });
     }
     function updateQualityExportControls(){
@@ -541,7 +548,7 @@
         append('Equipment','All Slots',x.q);
         append('Equipment','Weapon – Boots Average',x.core);
         append('Inscriptions','All Armament Slots',{inscription:x.q.inscription,rareInscription:x.q.rareInscription},true);
-        for(const slot of buildSlots)append('Equipment',slotLabel[slot],qualityMetrics({equipment:{[slot]:x.build?.equipment?.[slot]||{}}}));
+        for(const slot of buildSlots)append('Equipment',slot==='accessories'?'Accessories (Both Slots Combined)':slotLabel[slot],slot==='accessories'?x.accessories:qualityMetrics({equipment:{[slot]:x.build?.equipment?.[slot]||{}}}));
         for(const slot of armSlots){const a=x.build?.armaments?.[slot]||{};append('Inscriptions',slotLabel[slot],{inscription:ratioPct(a.specialCount,a.total),rareInscription:ratioPct(a.rareCount,a.total)},true);}
       }
       return [header,...records];
@@ -563,7 +570,7 @@
     function qualityDiscordText(items,type){
       const lines=['**RoK Combat Lab — '+cfg[type].name+' Equipment / Inscriptions**','7 Days / Open Field · '+items.length+' pairs','A = Avg. Awakening · II–III / IV–V = Iconic level shares · T = Special Talent · S/R = Special/Rare inscriptions',''];
       const compact=q=>'A '+qAwake(q.awake)+' · II–III '+qPct(q.mid)+' · IV–V '+qPct(q.high)+' · T '+qPct(q.talent);
-      for(const x of items)lines.push('**'+pairName(x.id)+'** — '+trade(x.s?.tradePercent)+(qualitySnapshotStatus(x,type)==='Verified'?'':' ['+qualitySnapshotStatus(x,type)+']'), 'All: '+compact(x.q),'Weapon–Boots: '+compact(x.core),'Inscriptions: S '+qPct(x.q.inscription)+' · R '+qPct(x.q.rareInscription),'');
+      for(const x of items)lines.push('**'+pairName(x.id)+'** — '+trade(x.s?.tradePercent)+(qualitySnapshotStatus(x,type)==='Verified'?'':' ['+qualitySnapshotStatus(x,type)+']'), 'All: '+compact(x.q),'Weapon–Boots: '+compact(x.core),'Accessories: '+compact(x.accessories),'Inscriptions: S '+qPct(x.q.inscription)+' · R '+qPct(x.q.rareInscription),'');
       lines.push('Source: https://rokbattles.com/combat-lab','Made by Vinc69cmAløT');
       return lines.join('\n');
     }
@@ -577,7 +584,7 @@
     }
     function buildQualityPNG(items,type,scope){
       const W=1480,M=36,CW=W-2*M,N=items.length;
-      const H=950+N*(44*3+76+58*2);
+      const H=1050+N*(44*4+76+58*2);
       const scale=Math.min(2,8192/H);
       const canvas=document.createElement('canvas');canvas.width=Math.ceil(W*scale);canvas.height=Math.ceil(H*scale);
       const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Canvas unavailable');c.setTransform(scale,0,0,scale,0,0);
@@ -611,6 +618,7 @@
       }
       metricTable('Equipment · All Slots','Includes accessories',x=>({...x.q,trade:x.s?.tradePercent}),['trade',...qualityExportMetricKeys],['Trade %','Avg. Awake / 5','Iconic II–III %','Iconic IV–V %','Special Talent %']);
       metricTable('Weapon – Boots · Average','Six main slots · excludes accessories',x=>x.core,qualityExportMetricKeys,['Avg. Awake / 5','Iconic II–III %','Iconic IV–V %','Special Talent %']);
+      metricTable('Accessories · Both Slots Combined','Pooled accessory observations only',x=>x.accessories,qualityExportMetricKeys,['Avg. Awake / 5','Iconic II–III %','Iconic IV–V %','Special Talent %']);
       metricTable('Armament Inscriptions','Special + Common / Rare + Common are included',x=>x.q,['inscription','rareInscription'],['Special Inscriptions %','Rare Inscriptions %']);
       section('Equipment by Slot','A = Avg. Awake · II–III / IV–V = Iconic level shares · T = Special Talent %');
       table(['Commander pairing',...buildSlots.map(k=>slotLabel[k])],groupWidths(260,buildSlots.length),76,(item,i,x,top,h,widths)=>{

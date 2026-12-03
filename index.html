@@ -71,6 +71,7 @@
     @media(max-width:610px){.capture-actions{flex:1 1 100%}.capture-mode{max-width:none;flex:1}.capture-button{flex:1}.capture-actions .action{flex:1}}
 
     .stale-pair{display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid #a87b38;border-radius:4px;color:#ffcf80;background:#48351f;font-size:10px;font-weight:700;white-space:nowrap;vertical-align:middle}
+    .quality-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.quality-select{background:#19283a;border:1px solid #394a60;color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;font-size:12px;max-width:100%}.quality-note{color:var(--muted);font-size:12px;margin:9px 0 15px}.quality-table th{white-space:nowrap}.quality-table td{white-space:nowrap}.quality-table button{background:none;border:0;color:var(--text);text-align:left;font-weight:650;padding:4px 0}.quality-table button:hover{color:var(--gold)}.quality-table th button{color:var(--muted);font-size:11px}.quality-table tr[data-selected="true"]{background:#233348}.quality-detail{margin-top:14px;padding:18px;border:1px solid var(--stroke);border-radius:14px;background:var(--panel)}.quality-detail h3{margin:0 0 10px;font-size:16px}.quality-detail h4{margin:18px 0 8px;font-size:13px;color:var(--gold)}.quality-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.quality-grid .kpi-value{font-size:21px;color:var(--gold)}.quality-dist{display:flex;height:13px;border-radius:4px;overflow:hidden;background:#29374b;margin:8px 0}.quality-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.quality-legend span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--level);margin-right:5px;border-radius:2px}.quality-detail .table-box{overflow-x:auto}.quality-detail .data-table{min-width:540px}.quality-missing{color:var(--muted2);font-size:11px}.quality-open{font-size:12px}.quality-table{min-width:880px}.quality-table-wrap{overflow-x:auto}@media(max-width:680px){.quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quality-detail{padding:12px}}
   </style>
 </head>
 <body>
@@ -106,6 +107,12 @@
       </section>
             <section class="section"><div class="section-head"><h2>Trade Ranking &amp; Battle Reports</h2><div class="section-sub" id="rankingSub">Trade = KP gained ÷ KP lost × 100</div></div><div class="table-box"><table class="data-table" id="rankingTable"><thead><tr><th>Rank</th><th>Commander Pairing</th><th class="num">Trade %</th><th class="num">Δ pp</th><th class="num">Reports</th></tr></thead><tbody id="rankingRows"></tbody></table></div><p class="table-note">Δ pp compares distinct verified 7-day Open Field snapshots only. N/A means no earlier valid distinct snapshot.</p></section>
       <section class="section"><div class="section-head"><h2>Detailed Combat Statistics</h2><div class="section-sub">Same rank order · KP = Kill Points</div></div><div class="table-box"><table class="data-table" id="metricsTable"><thead><tr><th>Commander Pairing</th><th class="num">KP Gained</th><th class="num">KP Lost</th><th class="num">DPS</th><th class="num">SPS</th><th class="num">TPS</th></tr></thead><tbody id="metricRows"></tbody></table></div><p class="table-note">KP presented in billions (B) or millions (M); hover to see exact values. DPS / SPS / TPS sourced from the verified monitor, not estimated.</p></section>
+      <section class="section" id="buildQualitySection"><div class="section-head"><h2>Equipment &amp; Armament Quality</h2><div class="section-sub">7 Days / Open Field · Primary commander build</div></div>
+        <div class="quality-toolbar"><span class="section-sub" id="qualityCoverage" role="status">Waiting for verified build data…</span><label class="section-sub">Commander pairing <select class="quality-select" id="qualityPair" aria-label="Select commander pairing"></select></label></div>
+        <div class="table-box quality-table-wrap"><table class="data-table quality-table"><thead><tr><th><button type="button" data-quality-sort="name">Commander Pairing</button></th><th class="num"><button type="button" data-quality-sort="trade">Trade %</button></th><th class="num"><button type="button" data-quality-sort="legendary">Legendary</button></th><th class="num"><button type="button" data-quality-sort="awake">Avg. Awake</button></th><th class="num"><button type="button" data-quality-sort="high">Iconic IV–V</button></th><th class="num"><button type="button" data-quality-sort="talent">Special Talent</button></th><th class="num"><button type="button" data-quality-sort="inscription">Special Insc.</button></th></tr></thead><tbody id="qualityRows"></tbody></table></div>
+        <p class="quality-note">Awakening is measured among legendary pieces only. Special Talent is the observed refinement outcome, not the number of refinement attempts. N/A means no verified build data for this snapshot.</p>
+        <details class="quality-detail" id="qualityDetails"><summary class="quality-open">Show Equipment &amp; Armament Details</summary><div id="qualityDetailBody"></div></details>
+      </section>
       <section class="section"><div class="section-head"><h2>Key Findings</h2><div class="section-sub">Directional insights &amp; sample quality</div></div><div class="insights" id="findings"></div><div class="sourcebox"><div id="sourceStatus">Source / monitor status</div><div class="source-links" id="sourceLinks"></div></div></section>
     </section>
     <footer class="footer"><span>RoK Combat Lab · Community analytics dashboard · 7d / Open Field</span><span>Data source: RoK Battles via the linked GitHub monitoring repository. Not affiliated with Lilith Games.</span><span class="creator-credit">Made by <strong>Vinc69cmAløT</strong></span></footer>
@@ -350,6 +357,76 @@
       $('times').textContent=loaded?`Workflow checked: ${simpleDate(q.lastCheckedAtUTC)} · Site generated: ${generation(type)}`:'Workflow checked: — · Site generated: —';
       $('times').title=state.syncError[type]||'';
     }
+
+    // Build quality contract: counts and buff averages must come from the exact same
+    // pairing, source generation and 7d/openField scope as the combat snapshot.
+    const buildSlots=['weapon','helmet','chest','gloves','legs','boots','accessories'];
+    const armSlots=['scroll','flag','instrument','emblem'];
+    const slotLabel={weapon:'Weapon',helmet:'Helmet',chest:'Chest',gloves:'Gloves',legs:'Legs',boots:'Boots',accessories:'Accessories',scroll:'Scroll',flag:'Flag',instrument:'Instrument',emblem:'Emblem'};
+    const qualityUI={pair:{inf:null,cav:null,arch:null},sort:'trade',desc:true};
+    const qualityColors=['#58667a','#7f92b0','#6c93ce','#b291d2','#cb9b58','#f1bf6b'];
+    const countOK=v=>Number.isSafeInteger(v)&&v>=0;
+    const percentOK=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+    const ratioPct=(n,d)=>d>0?n/d*100:null;
+    const qPct=v=>percentOK(v)?v.toFixed(2)+'%':'N/A';
+    const qAwake=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=5?v.toFixed(2):'N/A';
+    function verifiedBuild(s){
+      const b=s?.buildQuality;
+      if(!b||b.scenario!=='7d/openField'||b.primary!==s.primary||b.secondary!==s.secondary||b.generatedAtMs!==s.generatedAtMs)return null;
+      const equipment={},armaments={};
+      for(const slot of buildSlots){
+        const e=b.equipment?.[slot];if(!e)continue;
+        const out={};
+        if(countOK(e.total)&&countOK(e.legendary)&&e.legendary<=e.total){out.total=e.total;out.legendary=e.legendary;}
+        if(Array.isArray(e.iconicCounts)&&e.iconicCounts.length===6&&e.iconicCounts.every(countOK)&&countOK(e.legendary)&&e.iconicCounts.reduce((a,v)=>a+v,0)===e.legendary){out.iconicCounts=e.iconicCounts;}
+        if(countOK(e.talentCount)&&countOK(e.talentTotal)&&e.talentCount<=e.talentTotal){out.talentCount=e.talentCount;out.talentTotal=e.talentTotal;}
+        if(Object.keys(out).length)equipment[slot]=out;
+      }
+      for(const slot of armSlots){
+        const a=b.armaments?.[slot];if(!a)continue;const out={};
+        if(countOK(a.specialCount)&&countOK(a.total)&&a.specialCount<=a.total){out.specialCount=a.specialCount;out.total=a.total;}
+        for(const stat of ['attack','defense','health'])if(percentOK(a[stat]))out[stat]=a[stat];
+        if(Object.keys(out).length)armaments[slot]=out;
+      }
+      return Object.keys(equipment).length||Object.keys(armaments).length?{equipment,armaments}:null;
+    }
+    function qualityMetrics(b){
+      const sum=[0,0,0,0,0,0];let legend=0,total=0,talent=0,talentTotal=0,special=0,armTotal=0;
+      for(const e of Object.values(b?.equipment||{})){
+        if(countOK(e.total)){total+=e.total;legend+=e.legendary;}
+        if(e.iconicCounts)e.iconicCounts.forEach((v,i)=>sum[i]+=v);
+        if(countOK(e.talentTotal)){talentTotal+=e.talentTotal;talent+=e.talentCount;}
+      }
+      for(const a of Object.values(b?.armaments||{}))if(countOK(a.total)){armTotal+=a.total;special+=a.specialCount;}
+      const iconicTotal=sum.reduce((a,v)=>a+v,0);
+      return {legendary:ratioPct(legend,total),awake:iconicTotal?sum.reduce((a,v,i)=>a+v*i,0)/iconicTotal:null,high:ratioPct(sum[4]+sum[5],iconicTotal),talent:ratioPct(talent,talentTotal),inscription:ratioPct(special,armTotal),sum,iconicTotal};
+    }
+    function renderQuality(){
+      const type=state.active,items=selected().map(x=>({...x,build:verifiedBuild(x.s)})).map(x=>({...x,q:qualityMetrics(x.build)}));
+      const coverage=items.filter(x=>x.build).length;
+      $('qualityCoverage').textContent=coverage+' / '+items.length+' pairings with verified build data'+(coverage<items.length?' · Missing values shown as N/A':'');
+      const value=x=>qualityUI.sort==='name'?pairName(x.id):qualityUI.sort==='trade'?x.s?.tradePercent:x.q[qualityUI.sort];
+      items.sort((a,b)=>{const x=value(a),y=value(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*(qualityUI.desc?-1:1);});
+      const ids=items.map(x=>x.id);let id=qualityUI.pair[type];if(!ids.includes(id))id=ids[0]||null;qualityUI.pair[type]=id;
+      $('qualityPair').innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(pairName(x.id))+'</option>').join('');
+      $('qualityPair').disabled=!items.length;if(id)$('qualityPair').value=id;
+      $('qualityRows').innerHTML=items.map(x=>'<tr data-selected="'+(x.id===id)+'"><td><button type="button" data-quality-pair="'+esc(x.id)+'">'+esc(pairName(x.id))+'</button>'+pairDataStatus(type,x)+'</td><td class="num trade '+cls(x.s?.tradePercent)+'">'+trade(x.s?.tradePercent)+'</td><td class="num">'+qPct(x.q.legendary)+'</td><td class="num">'+qAwake(x.q.awake)+'</td><td class="num">'+qPct(x.q.high)+'</td><td class="num">'+qPct(x.q.talent)+'</td><td class="num">'+qPct(x.q.inscription)+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No matching pairings.</td></tr>';
+      document.querySelectorAll('[data-quality-sort]').forEach(btn=>{const key=btn.dataset.qualitySort;btn.closest('th').setAttribute('aria-sort',key===qualityUI.sort?(qualityUI.desc?'descending':'ascending'):'none');});
+      const x=items.find(a=>a.id===id),body=$('qualityDetailBody');
+      if(!x){body.innerHTML='<p class="quality-note">No matching pairings.</p>';return;}
+      const b=x.build,q=x.q;
+      const cards=[['Legendary Equipment',qPct(q.legendary)],['Average Awakening',q.awake===null?'N/A':qAwake(q.awake)+' / 5'],['Refine / Special Talent',qPct(q.talent)],['Special Inscription',qPct(q.inscription)]];
+      let html='<h3>'+esc(pairName(id))+'</h3><div class="quality-grid">'+cards.map(([label,val])=>'<div class="kpi"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+val+'</div></div>').join('')+'</div>';
+      html+='<p class="quality-note">'+(b?'Verified build data · available slots only · source generation '+esc(simpleDate(x.s.generatedAtUTC)):'Build data is not present in the verified GitHub snapshot. No preview values are used.')+'</p>';
+      html+='<h4>Awakening distribution</h4>';
+      if(q.iconicTotal){html+='<div class="quality-dist">'+q.sum.map((n,i)=>'<span title="'+(i===0?'None':'Iconic '+i)+': '+qPct(ratioPct(n,q.iconicTotal))+'" style="width:'+ratioPct(n,q.iconicTotal)+'%;background:'+qualityColors[i]+'"></span>').join('')+'</div><div class="quality-legend">'+q.sum.map((n,i)=>'<span style="--level:'+qualityColors[i]+'">'+['None','I','II','III','IV','V'][i]+' '+qPct(ratioPct(n,q.iconicTotal))+'</span>').join('')+'</div>';}else html+='<p class="quality-missing">N/A — no verified Iconic distribution.</p>';
+      html+='<h4>Equipment Details</h4><div class="table-box"><table class="data-table"><thead><tr><th>Slot</th><th class="num">Legendary</th><th class="num">Avg. Awake</th><th class="num">Iconic IV–V</th><th class="num">Special Talent</th></tr></thead><tbody>'+buildSlots.map(slot=>{const m=qualityMetrics({equipment:{[slot]:b?.equipment?.[slot]||{}}});return '<tr><td>'+slotLabel[slot]+'</td><td class="num">'+qPct(m.legendary)+'</td><td class="num">'+qAwake(m.awake)+'</td><td class="num">'+qPct(m.high)+'</td><td class="num">'+qPct(m.talent)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      html+='<h4>Armament Details</h4><div class="table-box"><table class="data-table"><thead><tr><th>Slot</th><th class="num">Special Insc.</th><th class="num">ATK</th><th class="num">DEF</th><th class="num">HP</th></tr></thead><tbody>'+armSlots.map(slot=>{const a=b?.armaments?.[slot]||{};return '<tr><td>'+slotLabel[slot]+'</td><td class="num">'+qPct(ratioPct(a.specialCount,a.total))+'</td><td class="num">'+qPct(a.attack)+'</td><td class="num">'+qPct(a.defense)+'</td><td class="num">'+qPct(a.health)+'</td></tr>';}).join('')+'</tbody></table></div>';
+      body.innerHTML=html+'<p class="quality-note">Percentages are weighted by recorded pieces, not governors. <a href="'+pairURL(id)+'" target="_blank" rel="noopener noreferrer">Open original build breakdown ↗</a></p>';
+    }
+    $('qualityPair').addEventListener('change',()=>{qualityUI.pair[state.active]=$('qualityPair').value;renderQuality();$('qualityDetails').open=true;});
+    $('buildQualitySection').addEventListener('click',e=>{const sort=e.target.closest('[data-quality-sort]'),pair=e.target.closest('[data-quality-pair]');if(sort){const key=sort.dataset.qualitySort;qualityUI.desc=qualityUI.sort===key?!qualityUI.desc:key!=='name';qualityUI.sort=key;renderQuality();}else if(pair){qualityUI.pair[state.active]=pair.dataset.qualityPair;renderQuality();$('qualityDetails').open=true;}});
+
     function render(){
       const r=selected(),type=state.active,hasData=rows(type).some(x=>x.s),msg=state.sync[type]==='loading'?'Loading verified 7-day / Open Field data from GitHub…':'No verified GitHub data available. Click Sync GitHub to retry.';
       for(const t of ['inf','cav','arch']){
@@ -360,7 +437,7 @@
       $('monitoredPairsTotal').textContent=String(Object.values(cfg).reduce((n,c)=>n+c.ids.length,0));
       $('reportPanel').setAttribute('aria-labelledby','tab-'+type);
       for(const id of ['screenshotBtn','exportBtn','discordBtn'])$(id).disabled=!hasData;
-      renderHero();renderStatus();kpis(rows(type));
+      renderHero();renderStatus();kpis(rows(type));renderQuality();
       if(hasData){renderChart(r);renderTrend();renderTables(r);findings();}
       else {
         $('chartRows').innerHTML=`<div class="empty" role="status">${esc(msg)}</div>`;

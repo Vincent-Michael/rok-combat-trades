@@ -33,6 +33,33 @@ jobs:
           test -s index.html
           mkdir -p public
           cp index.html public/index.html
+          # Stamp the artifact itself, not the repository source or live API.
+          python3 - <<'PY'
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          path = Path("public/index.html")
+          html = path.read_text(encoding="utf-8")
+          run = os.environ["GITHUB_RUN_NUMBER"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          sha = os.environ["GITHUB_SHA"]
+          version = "v1.0." + run + ("-r" + attempt if attempt != "1" else "")
+          stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          replacements = {
+              "__ROK_BUILD_VERSION__": version,
+              "__ROK_BUILD_SHORT_SHA__": sha[:7],
+              "__ROK_BUILD_COMMIT__": sha,
+              "__ROK_BUILD_UTC__": stamp,
+          }
+          if "__ROK_BUILD_VERSION__" in html:
+              for token, value in replacements.items():
+                  if token not in html:
+                      raise SystemExit("Missing build marker: " + token)
+                  html = html.replace(token, value)
+              path.write_text(html, encoding="utf-8")
+          print(f"Pages build {version} · {sha[:7]} · {stamp}")
+          PY
           touch public/.nojekyll
 
       - name: Configure GitHub Pages

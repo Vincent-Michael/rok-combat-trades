@@ -78,6 +78,7 @@
     .qc-stat-description{font-size:11px;color:#a6b5c9;line-height:1.35;margin-top:5px;min-height:29px}.qc-stat:has(.qc-stat-description) .qc-stat-label{min-height:0;font-size:12px;padding-right:10px}.qc-stat:has(.qc-stat-description) .qc-stat-number{margin-top:7px}.quality-table{min-width:1000px}
     /* Two dashboard layers, sharing the same troop filter and verified source. */
     [data-layer-only][hidden]{display:none!important}.topbar-inner{flex-wrap:wrap}.layer-nav{display:flex;gap:6px;align-items:center;padding:5px;border:1px solid #354258;background:#152030;border-radius:11px}.layer-nav a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:8px 13px;border:1px solid transparent;border-radius:7px;color:#b8c6da;font-size:12px;font-weight:700;white-space:nowrap;transition:background .15s,border-color .15s}.layer-nav a:hover{text-decoration:none;background:#27374b;color:#f1f5fa}.layer-nav a[aria-current="page"]{background:#463722;border-color:#a68049;color:#ffe0a4;box-shadow:0 2px 6px #0002}.layer-nav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.layer-intro{min-width:0}.layer-equipment .hero{padding-bottom:10px}.layer-equipment .report-toolbar{margin-top:16px}.layer-equipment .section#buildQualitySection{margin-top:8px}@media(max-width:850px){.topbar-inner .layer-nav{order:3;flex:1 0 100%;justify-content:stretch}.layer-nav a{flex:1;text-align:center}.topbar-inner{gap:10px}}@media(max-width:450px){.layer-nav a{padding:9px 5px;font-size:11px;gap:5px}}
+    .quality-export-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.quality-export-actions .quality-select{min-height:39px}.quality-export-actions .section-sub{font-weight:700;color:var(--muted)}@media(max-width:680px){.quality-export-actions{width:100%}.quality-export-actions .action{flex:1;justify-content:center}.quality-export-actions .quality-select{flex:1}}
   </style>
 </head>
 <body>
@@ -92,7 +93,7 @@
   <main id="top" class="shell">
     <section class="hero"><div class="layer-intro" data-layer-only="trades"><div class="eyebrow">Verified combat analytics</div><h1>Trade performance.<br><span class="gold">Beyond the headlines.</span></h1><p class="intro">Track commander pairings using 7-day Open Field battle reports. Compare Kill Point efficiency, damage, sample size and combat statistics with directional accuracy.</p></div><div class="layer-intro" data-layer-only="equipment" hidden><div class="eyebrow">Verified build analytics</div><h1>Equipment &amp;<br><span class="gold">Inscriptions.</span></h1><p class="intro">Compare equipment quality, Awakening, Special Talent and Special / Rare Inscriptions for up to four commander pairings, using the same verified 7-day Open Field snapshots.</p></div><div class="context"><span class="mini"><b id="monitoredPairsTotal">37</b> Monitored pairings</span><span class="mini"><b>3</b> Troop types</span><span class="mini">Primary → Secondary</span></div></section>
     <div class="overview" data-layer-only="trades" aria-label="Overview of the top commander pairings"><div class="overview-card"><div><div class="small">🛡 Infantry leader</div><div class="leader" id="heroInfPair">Loading from GitHub…</div><div class="tip" id="heroInfTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroInfRate">—</div></div><div class="overview-card"><div><div class="small">♞ Cavalry leader</div><div class="leader" id="heroCavPair">Loading from GitHub…</div><div class="tip" id="heroCavTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroCavRate">—</div></div><div class="overview-card"><div><div class="small">🏹 Archer leader</div><div class="leader" id="heroArchPair">Loading from GitHub…</div><div class="tip" id="heroArchTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroArchRate">—</div></div></div>
-    <div class="report-toolbar"><div class="tabs" role="tablist" aria-label="Troop class"><button class="tab" id="tab-inf" role="tab" aria-controls="reportPanel" aria-selected="true" data-tab="inf">🛡 Infantry <span class="count">13</span></button><button class="tab" id="tab-cav" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="cav">♞ Cavalry <span class="count">14</span></button><button class="tab" id="tab-arch" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="arch">🏹 Archer <span class="count">10</span></button></div><div class="toolbar-actions"><input class="search" id="search" type="search" autocomplete="off" aria-label="Filter commander pairings" placeholder="Search commander pairing…"><div class="capture-actions" data-layer-only="trades"><select class="capture-mode" id="screenshotMode" aria-label="Screenshot contents"><option value="report">Full report</option><option value="chart">Trade chart</option><option value="trend" id="trendScreenshotOption">7-day trend</option></select><button class="action capture-button" id="screenshotBtn" title="Save a high-resolution PNG after verified GitHub statistics are loaded"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button></div><button class="action" data-layer-only="trades" id="exportBtn" title="Export currently visible rows as CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button class="action" data-layer-only="trades" id="discordBtn" title="Copy a compact report"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button><button class="action primary" id="refreshBtn" title="Re-fetch the latest saved GitHub monitor data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L3 9m0-6v6h6M4 13a8 8 0 0 0 14.5 4.6L21 15m0 6v-6h-6"/></svg>Sync GitHub</button></div></div>
+    <div class="report-toolbar"><div class="tabs" role="tablist" aria-label="Troop class"><button class="tab" id="tab-inf" role="tab" aria-controls="reportPanel" aria-selected="true" data-tab="inf">🛡 Infantry <span class="count">13</span></button><button class="tab" id="tab-cav" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="cav">♞ Cavalry <span class="count">14</span></button><button class="tab" id="tab-arch" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="arch">🏹 Archer <span class="count">10</span></button></div><div class="toolbar-actions"><input class="search" id="search" type="search" autocomplete="off" aria-label="Filter commander pairings" placeholder="Search commander pairing…"><div class="capture-actions" data-layer-only="trades"><select class="capture-mode" id="screenshotMode" aria-label="Screenshot contents"><option value="report">Full report</option><option value="chart">Trade chart</option><option value="trend" id="trendScreenshotOption">7-day trend</option></select><button class="action capture-button" id="screenshotBtn" title="Save a high-resolution PNG after verified GitHub statistics are loaded"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button></div><button class="action" data-layer-only="trades" id="exportBtn" title="Export currently visible rows as CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button class="action" data-layer-only="trades" id="discordBtn" title="Copy a compact report"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button><div class="quality-export-actions" data-layer-only="equipment" hidden><label class="section-sub" for="qualityExportScope">Export</label><select class="quality-select" id="qualityExportScope" aria-label="Equipment export scope"><option value="all">All visible pairs</option><option value="selected">Selected pairs</option></select><button type="button" class="action capture-button" id="qualityPngBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="qualityCsvBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button type="button" class="action" id="qualityDiscordBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button></div><button class="action primary" id="refreshBtn" title="Re-fetch the latest saved GitHub monitor data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L3 9m0-6v6h6M4 13a8 8 0 0 0 14.5 4.6L21 15m0 6v-6h-6"/></svg>Sync GitHub</button></div></div>
     <section id="reportPanel" role="tabpanel" aria-labelledby="tab-inf">
       <div class="statusline"><div id="monitorStatus" class="status warn"><span class="s-dot"></span><span>Loading verified statistics from GitHub…</span></div><div class="timestamps" id="times">Workflow checked: — · Site generated: —</div></div>
       <div id="combatTradesView" data-layer-only="trades">
@@ -438,6 +439,7 @@
       items.sort((a,b)=>{const x=value(a),y=value(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*(qualityUI.desc?-1:1);});
       const ids=items.map(x=>x.id);const id=ids.includes(qualityUI.pair[type])?qualityUI.pair[type]:null;
       renderQualityComparison(type,items);
+      updateQualityExportControls();
       $('qualityRows').innerHTML=items.map(x=>'<tr data-selected="'+(x.id===id)+'"><td><button type="button" data-quality-pair="'+esc(x.id)+'">'+esc(pairName(x.id))+'</button>'+pairDataStatus(type,x)+'</td><td class="num trade '+cls(x.s?.tradePercent)+'">'+trade(x.s?.tradePercent)+'</td><td class="num">'+qPct(x.q.legendary)+'</td><td class="num">'+qAwake(x.q.awake)+'</td><td class="num">'+qPct(x.q.high)+'</td><td class="num">'+qPct(x.q.talent)+'</td><td class="num">'+qPct(x.q.inscription)+'</td><td class="num">'+qPct(x.q.rareInscription)+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">No matching pairings.</td></tr>';
       document.querySelectorAll('[data-quality-sort]').forEach(btn=>{const key=btn.dataset.qualitySort;btn.closest('th').setAttribute('aria-sort',key===qualityUI.sort?(qualityUI.desc?'descending':'ascending'):'none');});
       const x=items.find(a=>a.id===id),body=$('qualityDetailBody');
@@ -501,6 +503,154 @@
       else if(pair){qualityUI.pair[type]=pair.dataset.qualityPair;renderQuality();$('qualityDetails').open=true;$('qualityDetails').scrollIntoView({block:'start',behavior:'smooth'});}
     });
 
+    // Equipment export is intentionally independent of the trade-only exporters.
+    const qualityExportMetricKeys=['legendary','awake','high','talent'];
+    const qualityExportMetricNames=['Legendary %','Avg. Awakening','Iconic IV–V %','Special Talent %'];
+    let qualityExportBusy=false;
+    function qualityExportItems(scope=$('qualityExportScope').value){
+      const ids=new Set(qualityUI.compare[state.active]||[]);
+      return selected().filter(x=>scope!=='selected'||ids.has(x.id)).map(x=>{
+        const build=verifiedBuild(x.s);
+        return {...x,build,q:qualityMetrics(build),core:coreEquipmentMetrics(build)};
+      });
+    }
+    function updateQualityExportControls(){
+      const items=qualityExportItems();
+      const ready=items.some(x=>x.build);
+      for(const id of ['qualityPngBtn','qualityCsvBtn','qualityDiscordBtn'])$(id).disabled=!ready||qualityExportBusy;
+      $('qualityExportScope').title=items.length+' matching pairing(s); exports use verified build snapshots only';
+    }
+    const qualityExportNumber=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(2):'N/A';
+    function qualitySnapshotStatus(x,type=state.active){
+      if(!x.s)return 'No snapshot';
+      if(!x.build)return 'No build data';
+      if(state.data[type].lastErrors?.[x.id]||Date.now()-Number(x.s.generatedAtMs)>8*36e5)return 'Stale data';
+      if(state.sync[type]==='error')return 'Retained data';
+      return 'Verified';
+    }
+    function qualityExportMatrix(items,type){
+      const header=['Commander Pairing','Primary ID','Secondary ID','Troop Type','Scenario','Trade %','Unique Governors','Battle Reports','Site Generated UTC','Monitor Checked UTC','Data Status','Section','Slot',...qualityExportMetricNames,'Special Inscriptions %','Rare Inscriptions %','Iconic 0 %','Iconic I %','Iconic II %','Iconic III %','Iconic IV %','Iconic V %','Legendary Observations','Source URL'];
+      const records=[];
+      for(const x of items){
+        const [p,s]=x.id.split('-'),snap=x.s||{};
+        const base=[pairName(x.id),p,s,cfg[type].name,'7d/openField',qualityExportNumber(snap.tradePercent),snap.uniqueGovernors??'N/A',snap.battles??'N/A',snap.generatedAtUTC??'N/A',snap.checkedAtUTC??'N/A',qualitySnapshotStatus(x,type)];
+        const append=(section,slot,q,withArm=false)=>{
+          const dist=q?.iconicTotal?q.sum.map(n=>qualityExportNumber(ratioPct(n,q.iconicTotal))):Array(6).fill('N/A');
+          records.push([...base,section,slot,...qualityExportMetricKeys.map(k=>qualityExportNumber(q?.[k])),withArm?qualityExportNumber(q?.inscription):'',withArm?qualityExportNumber(q?.rareInscription):'',...dist,q?.iconicTotal||'N/A',pairURL(x.id)]);
+        };
+        append('Equipment','All Slots',x.q);
+        append('Equipment','Weapon – Boots Average',x.core);
+        append('Inscriptions','All Armament Slots',{inscription:x.q.inscription,rareInscription:x.q.rareInscription},true);
+        for(const slot of buildSlots)append('Equipment',slotLabel[slot],qualityMetrics({equipment:{[slot]:x.build?.equipment?.[slot]||{}}}));
+        for(const slot of armSlots){const a=x.build?.armaments?.[slot]||{};append('Inscriptions',slotLabel[slot],{inscription:ratioPct(a.specialCount,a.total),rareInscription:ratioPct(a.rareCount,a.total)},true);}
+      }
+      return [header,...records];
+    }
+    function qualityDownload(blob,name){
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    }
+    function qualityFileName(type,ext,scope){
+      return 'RoK_Combat_Lab_'+cfg[type].name+'_Equipment_Inscriptions_'+(scope==='selected'?'Selected':'All_Visible')+'_7d_OpenField_'+new Date().toISOString().slice(0,10)+'.'+ext;
+    }
+    function exportQualityCSV(){
+      const scope=$('qualityExportScope').value,type=state.active,items=qualityExportItems(scope);
+      if(!items.some(x=>x.build)){toast('No verified build data to export.');return;}
+      const csv=qualityExportMatrix(items,type).map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      qualityDownload(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),qualityFileName(type,'csv',scope));
+      toast(items.length+' pairings exported with equipment and inscription details.');
+    }
+    function qualityDiscordText(items,type){
+      const lines=['**RoK Combat Lab — '+cfg[type].name+' Equipment / Inscriptions**','7 Days / Open Field · '+items.length+' pairs','L = Legendary · A = Avg. Awakening · T = Special Talent · S/R = Special/Rare inscriptions',''];
+      const compact=q=>'L '+qPct(q.legendary)+' · A '+qAwake(q.awake)+' · IV–V '+qPct(q.high)+' · T '+qPct(q.talent);
+      for(const x of items)lines.push('**'+pairName(x.id)+'** — '+trade(x.s?.tradePercent)+(qualitySnapshotStatus(x,type)==='Verified'?'':' ['+qualitySnapshotStatus(x,type)+']'), 'All: '+compact(x.q),'Weapon–Boots: '+compact(x.core),'Inscriptions: S '+qPct(x.q.inscription)+' · R '+qPct(x.q.rareInscription),'');
+      lines.push('Source: https://rokbattles.com/combat-lab','Made by Vinc69cmAløT');
+      return lines.join('\n');
+    }
+    async function copyQualityDiscord(){
+      const items=qualityExportItems(),type=state.active;
+      if(!items.some(x=>x.build)){toast('No verified build data to export.');return;}
+      const text=qualityDiscordText(items,type);
+      try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(text);}
+      catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();if(!ok){toast('Clipboard blocked. Use CSV export instead.');return;}}
+      toast(text.length>2000?'Equipment summary copied. Split into multiple Discord messages if needed.':'Equipment summary copied for Discord.');
+    }
+    function buildQualityPNG(items,type,scope){
+      const W=1480,M=36,CW=W-2*M,N=items.length;
+      const H=950+N*(44*3+76+58*2);
+      const scale=Math.min(2,8192/H);
+      const canvas=document.createElement('canvas');canvas.width=Math.ceil(W*scale);canvas.height=Math.ceil(H*scale);
+      const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Canvas unavailable');c.setTransform(scale,0,0,scale,0,0);
+      const P={bg:'#0b111d',panel:'#172333',head:'#213148',alt:'#142031',line:'#344258',gold:'#f1bf6b',text:'#edf3fb',muted:'#a8b8ce',green:'#79e5a0',red:'#f87171'};
+      const text=(v,x,y,size=14,color=P.text,weight=550,align='left',maxW)=>{c.fillStyle=color;c.font=weight+' '+size+'px system-ui, Segoe UI, sans-serif';c.textAlign=align;c.textBaseline='middle';if(maxW)c.fillText(String(v),x,y,maxW);else c.fillText(String(v),x,y);};
+      const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+      const line=(x,y,w)=>rect(x,y,w,1,P.line);
+      rect(0,0,W,H,P.bg);rect(0,0,W,7,P.gold);
+      text('ROK COMBAT LAB',M,33,16,P.gold,800);
+      text(cfg[type].name+' · Equipment & Inscriptions',M,78,35,P.text,780);
+      text('7 DAYS / OPEN FIELD · '+(scope==='selected'?'SELECTED':'ALL VISIBLE')+' PAIRINGS · '+items.filter(x=>x.build).length+'/'+N+' verified build records',M,112,14,P.muted,650);
+      text('Equipment / inscription data from matching site snapshots · '+simpleDate(state.data[type].lastCheckedAtUTC),M,140,12,P.muted,550);
+      let y=171;
+      function section(title,sub){text(title,M,y,21,P.gold,760);if(sub)text(sub,W-M,y,12,P.muted,500,'right',CW*.65);y+=22;}
+      function table(headers,widths,rowH,draw){
+        rect(M,y,CW,38,P.head);let xx=M;
+        headers.forEach((v,i)=>{text(v,i?xx+widths[i]/2:xx+10,y+19,12,P.muted,730,i?'center':'left',widths[i]-16);xx+=widths[i];});y+=38;
+        items.forEach((item,i)=>{rect(M,y,CW,rowH,i%2?P.alt:P.panel);line(M,y,CW);let px=M;const cy=y+rowH/2;
+          text(pairName(item.id),px+10,cy-7,14,P.text,680,'left',widths[0]-18);
+          text(qualitySnapshotStatus(item,type)+' · '+num(item.s?.uniqueGovernors)+' gov.',px+10,cy+12,10,P.muted,500,'left',widths[0]-18);
+          px+=widths[0];draw(item,i,px,y,rowH,widths.slice(1));y+=rowH;
+        });line(M,y,CW);y+=29;
+      }
+      const qFormat=(key,v)=>key==='awake'?qAwake(v):qPct(v);
+      const rankColor=(vals,i)=>compareWinners(vals)[i]?P.green:P.text;
+      const groupWidths=(first,n)=>[first,...Array(n).fill((CW-first)/n)];
+      function metricTable(title,sub,extract,keys,labels){
+        section(title,sub);table(['Commander pairing',...labels],groupWidths(300,keys.length),44,(item,i,x,top,h,widths)=>{
+          keys.forEach((key,j)=>{const values=items.map(v=>extract(v)[key]);const val=values[i];text(key==='trade'?trade(val):qFormat(key,val),x+widths[j]/2,top+h/2,15,val==null?P.muted:rankColor(values,i),700,'center');x+=widths[j];});
+        });
+      }
+      metricTable('Equipment · All Slots','Includes accessories',x=>({...x.q,trade:x.s?.tradePercent}),['trade',...qualityExportMetricKeys],['Trade %','Legendary %','Avg. Awake / 5','Iconic IV–V %','Special Talent %']);
+      metricTable('Weapon – Boots · Average','Six main slots · excludes accessories',x=>x.core,qualityExportMetricKeys,['Legendary %','Avg. Awake / 5','Iconic IV–V %','Special Talent %']);
+      metricTable('Armament Inscriptions','Special + Common / Rare + Common are included',x=>x.q,['inscription','rareInscription'],['Special Inscriptions %','Rare Inscriptions %']);
+      section('Equipment by Slot','L = Legendary % · A = Avg. Awake · IV–V = Iconic IV–V % · T = Special Talent %');
+      table(['Commander pairing',...buildSlots.map(k=>slotLabel[k])],groupWidths(260,buildSlots.length),76,(item,i,x,top,h,widths)=>{
+        buildSlots.forEach((slot,j)=>{const q=qualityMetrics({equipment:{[slot]:item.build?.equipment?.[slot]||{}}});
+          const left=x+9;text('L  '+qPct(q.legendary),left,top+12,11,P.text,550);text('A  '+qAwake(q.awake),left,top+29,11,P.text,550);text('IV–V  '+qPct(q.high),left,top+46,11,P.text,550);text('T  '+qPct(q.talent),left,top+63,11,P.text,550);x+=widths[j];});
+      });
+      section('Inscriptions by Slot','Share of all recorded armaments');
+      table(['Commander pairing',...armSlots.map(k=>slotLabel[k])],groupWidths(260,armSlots.length),58,(item,i,x,top,h,widths)=>{
+        armSlots.forEach((slot,j)=>{const a=item.build?.armaments?.[slot]||{};text('Special  '+qPct(ratioPct(a.specialCount,a.total)),x+widths[j]/2,top+18,13,P.text,620,'center');text('Rare  '+qPct(ratioPct(a.rareCount,a.total)),x+widths[j]/2,top+40,13,P.text,620,'center');x+=widths[j];});
+      });
+      section('Awakening Distribution','Legendary observations only · each bar totals 100%');
+      table(['Commander pairing','Iconic levels 0 / I / II / III / IV / V'],[300,CW-300],58,(item,i,x,top,h,widths)=>{
+        const q=item.q,bw=widths[0]-24;
+        if(!q.iconicTotal){text('N/A',x+12,top+h/2,14,P.muted);return;}
+        let bx=x+12;for(let j=0;j<6;j++){const v=q.sum[j]/q.iconicTotal;rect(bx,top+9,bw*v,13,qualityColors[j]);bx+=bw*v;}
+        const labels=['0','I','II','III','IV','V'];
+        q.sum.forEach((n,j)=>text(labels[j]+' '+ratioPct(n,q.iconicTotal).toFixed(1)+'%',x+12+j*bw/6,top+39,11,qualityColors[j],680));
+      });
+      text('N/A = unavailable. All percentages are observation-weighted; highlighted values are comparative, not causal.',M,y,12,P.muted);y+=20;
+      text('Source: RoK Battles · https://rokbattles.com/combat-lab',M,y,12,P.muted);y+=23;
+      line(M,y,CW);y+=21;text('Made by Vinc69cmAløT',W-M,y,14,P.gold,760,'right');y+=22;
+      // Crop to the actual content; allocate from a conservative height estimate below.
+      if(y>H)throw Error('Export exceeded image height');
+      const output=document.createElement('canvas');output.width=canvas.width;output.height=Math.ceil(y*scale);const oc=output.getContext('2d',{alpha:false});if(!oc)throw Error('Canvas unavailable');oc.drawImage(canvas,0,0);return output;
+    }
+    async function exportQualityPNG(){
+      const scope=$('qualityExportScope').value,type=state.active,items=qualityExportItems(scope);
+      if(!items.some(x=>x.build)){toast('No verified build data to export.');return;}
+      qualityExportBusy=true;updateQualityExportControls();const btn=$('qualityPngBtn'),label=btn.innerHTML;btn.textContent='Creating PNG…';
+      try{
+        const canvas=buildQualityPNG(items,type,scope);
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'));
+        qualityDownload(blob,qualityFileName(type,'png',scope));toast(items.length+' pairings exported as high-resolution PNG.');
+      }catch(e){console.error(e);toast('Equipment PNG export failed: '+(e.message||e));}
+      finally{qualityExportBusy=false;btn.innerHTML=label;updateQualityExportControls();}
+    }
+    $('qualityExportScope').addEventListener('change',updateQualityExportControls);
+    $('qualityPngBtn').addEventListener('click',exportQualityPNG);
+    $('qualityCsvBtn').addEventListener('click',exportQualityCSV);
+    $('qualityDiscordBtn').addEventListener('click',copyQualityDiscord);
     function layerFromHash(hash){
       return ['#equipment','#buildqualitysection','#inscriptions'].includes(String(hash||'').toLowerCase())?'equipment':'trades';
     }

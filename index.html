@@ -368,7 +368,7 @@
     const buildSlots=['weapon','helmet','chest','gloves','legs','boots','accessories'];
     const armSlots=['scroll','flag','instrument','emblem'];
     const slotLabel={weapon:'Weapon',helmet:'Helmet',chest:'Chest',gloves:'Gloves',legs:'Legs',boots:'Boots',accessories:'Accessories',scroll:'Scroll',flag:'Flag',instrument:'Instrument',emblem:'Emblem'};
-    const qualityUI={pair:{inf:null,cav:null,arch:null},compare:{inf:null,cav:null,arch:null},sort:'trade',desc:true};
+    const qualityUI={pair:{inf:null,cav:null,arch:null},compare:{inf:[],cav:[],arch:[]},sort:'trade',desc:true};
     const qualityColors=['#58667a','#7f92b0','#6c93ce','#b291d2','#cb9b58','#f1bf6b'];
     const countOK=v=>Number.isSafeInteger(v)&&v>=0;
     const percentOK=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
@@ -426,12 +426,12 @@
       $('qualityCoverage').textContent=coverage+' / '+items.length+' pairings with verified build data'+(coverage<items.length?' · Missing values shown as N/A':'');
       const value=x=>qualityUI.sort==='name'?pairName(x.id):qualityUI.sort==='trade'?x.s?.tradePercent:x.q[qualityUI.sort];
       items.sort((a,b)=>{const x=value(a),y=value(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*(qualityUI.desc?-1:1);});
-      const ids=items.map(x=>x.id);let id=qualityUI.pair[type];if(!ids.includes(id))id=ids[0]||null;qualityUI.pair[type]=id;
+      const ids=items.map(x=>x.id);const id=ids.includes(qualityUI.pair[type])?qualityUI.pair[type]:null;
       renderQualityComparison(type,items);
       $('qualityRows').innerHTML=items.map(x=>'<tr data-selected="'+(x.id===id)+'"><td><button type="button" data-quality-pair="'+esc(x.id)+'">'+esc(pairName(x.id))+'</button>'+pairDataStatus(type,x)+'</td><td class="num trade '+cls(x.s?.tradePercent)+'">'+trade(x.s?.tradePercent)+'</td><td class="num">'+qPct(x.q.legendary)+'</td><td class="num">'+qAwake(x.q.awake)+'</td><td class="num">'+qPct(x.q.high)+'</td><td class="num">'+qPct(x.q.talent)+'</td><td class="num">'+qPct(x.q.inscription)+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No matching pairings.</td></tr>';
       document.querySelectorAll('[data-quality-sort]').forEach(btn=>{const key=btn.dataset.qualitySort;btn.closest('th').setAttribute('aria-sort',key===qualityUI.sort?(qualityUI.desc?'descending':'ascending'):'none');});
       const x=items.find(a=>a.id===id),body=$('qualityDetailBody');
-      if(!x){body.innerHTML='<p class="quality-note">No matching pairings.</p>';return;}
+      if(!x){$('qualityDetails').open=false;body.innerHTML='<p class="quality-note">'+(items.length?'Select a commander pairing in the table to view its equipment and armament details.':'No matching pairings.')+'</p>';return;}
       const b=x.build,q=x.q;
       const cards=[['Legendary Equipment',qPct(q.legendary)],['Average Awakening',q.awake===null?'N/A':qAwake(q.awake)+' / 5'],['Refine / Special Talent',qPct(q.talent)],['Special Inscription',qPct(q.inscription)]];
       let html='<h3>'+esc(pairName(id))+'</h3><div class="quality-grid">'+cards.map(([label,val])=>'<div class="kpi"><div class="kpi-label">'+label+'</div><div class="kpi-value">'+val+'</div></div>').join('')+'</div>';
@@ -453,7 +453,6 @@
     }
     function renderQualityComparison(type,items){
       const ids=items.map(x=>x.id);
-      if(qualityUI.compare[type]===null&&items.some(x=>x.s))qualityUI.compare[type]=compareTop(items,2);
       const chosen=(qualityUI.compare[type]||[]).filter(id=>ids.includes(id));
       const selectedItems=chosen.map(id=>items.find(x=>x.id===id));
       const atLimit=chosen.length>=4;

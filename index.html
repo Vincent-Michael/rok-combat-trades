@@ -98,7 +98,7 @@
   </div></header>
   <main id="top" class="shell">
     <section class="hero"><div class="layer-intro" data-layer-only="trades"><div class="eyebrow">Verified combat analytics</div><h1>Trade performance.<br><span class="gold">Beyond the headlines.</span></h1><p class="intro">Track commander pairings using 7-day Open Field battle reports. Compare Kill Point efficiency, damage, sample size and combat statistics with directional accuracy.</p></div><div class="layer-intro" data-layer-only="equipment" hidden><div class="eyebrow">Verified build analytics</div><h1>Equipment &amp;<br><span class="gold">Inscriptions.</span></h1><p class="intro">Compare equipment quality, Awakening, Special Talent and Special / Rare Inscriptions for up to four commander pairings, using the same verified 7-day Open Field snapshots.</p></div><div class="context"><span class="mini"><b id="monitoredPairsTotal">37</b> Monitored pairings</span><span class="mini"><b>3</b> Troop types</span><span class="mini">Primary → Secondary</span></div></section>
-    <div class="window-mode" role="group" aria-label="Open Field reporting period"><span class="window-mode-label">OPEN FIELD MODE</span><div class="window-mode-buttons"><button type="button" data-window-mode="7" aria-pressed="true">7 Days / Open Field</button><button type="button" data-window-mode="30" aria-pressed="false">30 Days / Open Field</button></div></div>
+    <div class="window-mode" role="group" aria-label="Open Field reporting period"><span class="window-mode-label">OPEN FIELD MODE</span><div class="window-mode-buttons"><button type="button" data-window-mode="7" aria-pressed="true">7 Days / Open Field</button><button type="button" data-window-mode="30" aria-pressed="false">1 Month / Open Field</button></div></div>
     <div class="overview" data-layer-only="trades" aria-label="Overview of the top commander pairings"><div class="overview-card"><div><div class="small">🛡 Infantry leader</div><div class="leader" id="heroInfPair">Loading from GitHub…</div><div class="tip" id="heroInfTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroInfRate">—</div></div><div class="overview-card"><div><div class="small">♞ Cavalry leader</div><div class="leader" id="heroCavPair">Loading from GitHub…</div><div class="tip" id="heroCavTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroCavRate">—</div></div><div class="overview-card"><div><div class="small">🏹 Archer leader</div><div class="leader" id="heroArchPair">Loading from GitHub…</div><div class="tip" id="heroArchTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroArchRate">—</div></div></div>
     <div class="report-toolbar"><div class="tabs" role="tablist" aria-label="Troop class"><button class="tab" id="tab-inf" role="tab" aria-controls="reportPanel" aria-selected="true" data-tab="inf">🛡 Infantry <span class="count">13</span></button><button class="tab" id="tab-cav" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="cav">♞ Cavalry <span class="count">14</span></button><button class="tab" id="tab-arch" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="arch">🏹 Archer <span class="count">10</span></button></div><div class="toolbar-actions"><input class="search" id="search" type="search" autocomplete="off" aria-label="Filter commander pairings" placeholder="Search commander pairing…"><div class="capture-actions" data-layer-only="trades"><select class="capture-mode" id="screenshotMode" aria-label="Screenshot contents"><option value="report">Full report</option><option value="chart">Trade chart</option><option value="trend" id="trendScreenshotOption">7-day trend</option></select><button class="action capture-button" id="screenshotBtn" title="Save a high-resolution PNG after verified GitHub statistics are loaded"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button></div><button class="action" data-layer-only="trades" id="exportBtn" title="Export currently visible rows as CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button class="action" data-layer-only="trades" id="discordBtn" title="Copy a compact report"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button><div class="quality-export-actions" data-layer-only="equipment" hidden><label class="section-sub" for="qualityExportScope">Export</label><select class="quality-select" id="qualityExportScope" aria-label="Equipment export scope"><option value="selected" selected>Selected pairs</option><option value="all">All visible pairs</option></select><button type="button" class="action capture-button" id="qualityPngBtn" title="Export landscape PNG (up to 4 pairs per page); multiple pages download as ZIP"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="qualityCsvBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button type="button" class="action" id="qualityDiscordBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button></div><button class="action primary" id="refreshBtn" title="Re-fetch the latest saved GitHub monitor data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L3 9m0-6v6h6M4 13a8 8 0 0 0 14.5 4.6L21 15m0 6v-6h-6"/></svg>Sync GitHub</button></div></div>
     <section id="reportPanel" role="tabpanel" aria-labelledby="tab-inf">
@@ -151,10 +151,14 @@
     const commanderNames={"595":"Sun Tzu","621":"Yi Do","545":"Bai Qi","596":"Ivar","185":"Liu Che","620":"William Marshal","619":"Ivan IV","575":"Achilles","540":"Arthur Pendragon","579":"Gang Gamchan","576":"Hector","616":"Vercingetorix","509":"Qin Shi Huang","6":"Yi Seong-Gye","179":"Zhuge Liang","611":"Alp Arslan","187":"Hermann","459":"Philip II","194":"William Wallace","103":"Attila","186":"Ashurbanipal","10":"Charles Martel"};
     const repo='Vincent-Michael/rok-combat-trades-fix';
     const modeParams=new URLSearchParams(location.search);
-    const MODE_DAYS=modeParams.get('mode')==='30'?30:7;
+    const MODE_DAYS=['30','1m'].includes(modeParams.get('mode'))?30:7;
     const SCENARIO=MODE_DAYS+'d/openField';
-    const MODE_LABEL=MODE_DAYS+' Days / Open Field';
-    const MODE_FILE=MODE_DAYS+'d_OpenField';
+    const MODE_PERIOD=MODE_DAYS===30?'1 Month':'7 Days';
+    const MODE_SHORT=MODE_DAYS===30?'1m':'7d';
+    const MODE_ADJ=MODE_DAYS===30?'1-month':'7-day';
+    const MODE_LABEL=MODE_PERIOD+' / Open Field';
+    const EXPORT_SCENARIO=MODE_SHORT+'/openField';
+    const MODE_FILE=MODE_SHORT+'_OpenField';
     const initialTroop=['inf','cav','arch'].includes(modeParams.get('troop'))?modeParams.get('troop'):'inf';
     const TRADE_AXIS_MAX=200; // Fixed scale for web charts and PNG exports
     const HISTORY_DAY_MS=24*60*60*1000;
@@ -260,7 +264,7 @@
       let html=`<p><strong>${esc(pairName(best.id))}</strong> leads ${cfg[type].name} at <strong>${trade(best.s.tradePercent)}</strong>. <strong>${esc(pairName(worst.id))}</strong> ranks lowest at <strong>${trade(worst.s.tradePercent)}</strong>.</p>`;
       html+=`<p>Highest DPS: <strong>${esc(pairName(dps.id))}</strong> (${three(dps.s.dps)}). Largest battle dataset: <strong>${esc(pairName(biggest.id))}</strong> (${num(biggest.s.battles)} reports, ${num(biggest.s.uniqueGovernors)} unique governors).</p>`;
       if(low.length)html+=`<p><strong>Sample caution:</strong> ${low.map(x=>`${esc(pairName(x.id))} (${num(x.s.uniqueGovernors)} governors)`).join('; ')}. These results may be less representative than the larger samples.</p>`;
-      if(changed.length){let c=changed.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))[0];html+=`<p>Largest confirmed distinct-snapshot change: <strong>${esc(pairName(c.id))}</strong> (${c.delta>=0?'+':''}${c.delta.toFixed(2)} percentage points). Changes are compared only against earlier verified ${MODE_DAYS}d/Open Field site generations.</p>`;}else html+='<p><strong>Historical comparison:</strong> No earlier distinct validated '+MODE_DAYS+'-day/Open Field snapshot is available; Δ pp remains N/A instead of reporting artificial zero changes.</p>';
+      if(changed.length){let c=changed.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))[0];html+=`<p>Largest confirmed distinct-snapshot change: <strong>${esc(pairName(c.id))}</strong> (${c.delta>=0?'+':''}${c.delta.toFixed(2)} percentage points). Changes are compared only against earlier verified ${MODE_SHORT}/Open Field site generations.</p>`;}else html+='<p><strong>Historical comparison:</strong> No earlier distinct validated '+MODE_ADJ+'/Open Field snapshot is available; Δ pp remains N/A instead of reporting artificial zero changes.</p>';
       if(type==='inf')html+='<p><strong>Direction matters:</strong> Bai Qi / Yi Do and Yi Do / Bai Qi are separate, non-interchangeable test groups.</p>';else if(type==='cav')html+='<p><strong>Direction matters:</strong> William Marshal / Ivan IV is separate from Ivan IV / William Marshal; the same applies to both Achilles / William Marshal directions.</p>';else html+='<p><strong>Direction matters:</strong> Hermann / Zhuge Liang and Zhuge Liang / Hermann are separate primary-secondary configurations, not interchangeable results.</p>';
       $('findings').innerHTML=html;
       const base=`https://github.com/${repo}/blob/main/`;$('sourceLinks').innerHTML=`<a href="${base+cfg[type].file}" target="_blank" rel="noopener">Snapshot JSON ↗</a><a href="${base+cfg[type].report}" target="_blank" rel="noopener">Monitor report ↗</a>`;
@@ -439,7 +443,7 @@
       if(!bounds){
         status.textContent=state.sync[type]==='loading'?`Loading ${days}-day history from GitHub…`:selectedCount===0?'No pairings selected. Click any pairing above to show its history.':`No verified site-generated trade history for the selected pairings in the last ${days} days.`;
         svgRoot.innerHTML='<div class="empty">No lines to display. Select one or more commander pairings above.</div>';
-        foot.textContent=`Rolling ${days}-day window · Actual ${MODE_DAYS}-day Open Field site generations only · No synthetic observations.`;
+        foot.textContent=`Rolling ${days}-day window · Actual ${MODE_ADJ} Open Field site generations only · No synthetic observations.`;
         renderTrendPoint([]);
         return;
       }
@@ -498,7 +502,7 @@
       svgRoot.innerHTML=svg;
       hoveredTrendPoint=null;
       renderTrendPoint(active);
-      foot.textContent=`Rolling ${days}-day filter · Recorded ${historyStamp(oldest)} to ${historyStamp(newest)} (${coverage.toFixed(1)} days of available history). Lines stop when observations are more than 36h apart. ${metric==='delta'?'Change is measured in percentage points relative to the first recorded observation for each pair.':'Trade efficiency = KP gained ÷ KP lost × 100.'} Each point represents a rolling ${MODE_DAYS}-day Open Field sample, not a cumulative ${days}-day report. No earlier or missing observations are invented.`;
+      foot.textContent=`Rolling ${days}-day filter · Recorded ${historyStamp(oldest)} to ${historyStamp(newest)} (${coverage.toFixed(1)} days of available history). Lines stop when observations are more than 36h apart. ${metric==='delta'?'Change is measured in percentage points relative to the first recorded observation for each pair.':'Trade efficiency = KP gained ÷ KP lost × 100.'} Each point represents a rolling ${MODE_ADJ} Open Field sample, not a cumulative ${days}-day report. No earlier or missing observations are invented.`;
     }
 
         function renderStatus(){
@@ -698,7 +702,7 @@
       const records=[];
       for(const x of items){
         const [p,s]=x.id.split('-'),snap=x.s||{};
-        const base=[pairName(x.id),p,s,cfg[type].name,SCENARIO,qualityExportNumber(snap.tradePercent),snap.uniqueGovernors??'N/A',snap.battles??'N/A',snap.generatedAtUTC??'N/A',snap.checkedAtUTC??'N/A',qualitySnapshotStatus(x,type)];
+        const base=[pairName(x.id),p,s,cfg[type].name,EXPORT_SCENARIO,qualityExportNumber(snap.tradePercent),snap.uniqueGovernors??'N/A',snap.battles??'N/A',snap.generatedAtUTC??'N/A',snap.checkedAtUTC??'N/A',qualitySnapshotStatus(x,type)];
         const append=(section,slot,q,withArm=false)=>{
           const dist=q?.iconicTotal?q.sum.map(n=>qualityExportNumber(ratioPct(n,q.iconicTotal))):Array(6).fill('N/A');
           records.push([...base,section,slot,...qualityExportMetricKeys.map(k=>qualityExportNumber(q?.[k])),withArm?qualityExportNumber(q?.inscription):'',withArm?qualityExportNumber(q?.rareInscription):'',...dist,q?.iconicTotal||'N/A',pairURL(x.id)]);
@@ -948,7 +952,7 @@
       });
       return syncPromise;
     }
-    function exportCSV(){const r=selected(),title=cfg[state.active].name;const header=['Rank','Commander Pairing','Primary ID','Secondary ID','Scenario','Trade %','Delta pp','Battle reports','Unique governors','KP gained','KP lost','DPS','SPS','TPS','HPS','Site generated UTC','Monitor checked UTC','Pairing URL'];const records=r.map((x,i)=>{const s=x.s||{},[p,q]=x.id.split('-');return[i+1,pairName(x.id),p,q,SCENARIO,s.tradePercent??'',x.delta??'',s.battles??'',s.uniqueGovernors??'',s.killPointsGained??'',s.killPointsLost??'',s.dps??'',s.sps??'',s.tps??'',s.hps??'',s.generatedAtUTC??'',s.checkedAtUTC??'',pairURL(x.id)];});const csv=[header,...records].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`RoK_${title}_${MODE_FILE}_Trades.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${r.length} ${title.toLowerCase()} pairings exported as CSV.`);}
+    function exportCSV(){const r=selected(),title=cfg[state.active].name;const header=['Rank','Commander Pairing','Primary ID','Secondary ID','Scenario','Trade %','Delta pp','Battle reports','Unique governors','KP gained','KP lost','DPS','SPS','TPS','HPS','Site generated UTC','Monitor checked UTC','Pairing URL'];const records=r.map((x,i)=>{const s=x.s||{},[p,q]=x.id.split('-');return[i+1,pairName(x.id),p,q,EXPORT_SCENARIO,s.tradePercent??'',x.delta??'',s.battles??'',s.uniqueGovernors??'',s.killPointsGained??'',s.killPointsLost??'',s.dps??'',s.sps??'',s.tps??'',s.hps??'',s.generatedAtUTC??'',s.checkedAtUTC??'',pairURL(x.id)];});const csv=[header,...records].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`RoK_${title}_${MODE_FILE}_Trades.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${r.length} ${title.toLowerCase()} pairings exported as CSV.`);}
     async function discord(){const r=selected(),name=cfg[state.active].name,q=state.data[state.active];const valid=r.filter(x=>x.s),byDps=[...valid].sort((a,b)=>b.s.dps-a.s.dps).slice(0,3);const lines=[`**RoK Combat Lab — ${name} Trade Report**`,`**${MODE_LABEL}** · ${valid.length}/${r.length} pairings`,`Site: ${generation(state.active)} · Checked: ${simpleDate(q.lastCheckedAtUTC)}`,'',...r.map((x,i)=>`${i+1}. **${pairName(x.id)}** — ${trade(x.s?.tradePercent)} | ${x.s?num(x.s.battles):'N/A'} reports | Δ ${deltaText(x.delta)==='N/A'?'N/A':deltaText(x.delta)+'pp'}`),'',`**Top DPS / Combat Statistics**`,...byDps.map(x=>`${pairName(x.id)}: DPS ${three(x.s.dps)} · SPS ${three(x.s.sps)} · TPS ${three(x.s.tps)} · KP ${kp(x.s.killPointsGained)}/${kp(x.s.killPointsLost)}`),'',`Source: https://rokbattles.com/combat-lab`,`Made by Vinc69cmAløT`];const text=lines.join('\n');try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else throw Error('Clipboard API unavailable');toast(`${name} report copied for Discord.`);}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();toast(copied?'Discord report copied.':'Clipboard blocked by the browser. Use CSV export instead.');}}
     document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{state.active=btn.dataset.tab;state.query='';$('search').value='';render();}));
     $('search').addEventListener('input',e=>{state.query=e.target.value.trim().toLowerCase();render();});
@@ -1073,7 +1077,7 @@
       c.fillStyle=grad;c.fillRect(0,8,W,237);
       txt('ROK  /  COMBAT LAB',M,42,18,P.gold,800);
       txt(name+'  ·  FULL COMBAT REPORT',M,86,39,P.text,780);
-      txt(MODE_DAYS+'-DAY OPEN FIELD · LANDSCAPE REPORT · PRIMARY → SECONDARY',M,123,15,P.gold,690);
+      txt(MODE_PERIOD.toUpperCase()+' / OPEN FIELD · LANDSCAPE REPORT · PRIMARY → SECONDARY',M,123,15,P.gold,690);
       txt('Site generated: '+generation(type),W-M,61,15,P.sub,590,'right',900);
       txt('Checked: '+simpleDate(state.data[type].lastCheckedAtUTC),W-M,88,15,P.sub,590,'right',900);
       txt((state.query?'Filtered '+items.length+' / ':'')+all.filter(x=>x.s).length+' validated of '+cfg[type].ids.length+' monitored pairings',W-M,114,14,P.muted,590,'right',900);
@@ -1082,7 +1086,7 @@
         maxDps=valid.length?valid.reduce((a,b)=>a.s.dps>b.s.dps?a:b):null,
         maxReports=valid.length?valid.reduce((a,b)=>a.s.battles>b.s.battles?a:b):null;
       const kpis=[
-        ['VALIDATED PAIRS',valid.length+' / '+cfg[type].ids.length,MODE_DAYS+'d / Open Field'],
+        ['VALIDATED PAIRS',valid.length+' / '+cfg[type].ids.length,MODE_SHORT+' / Open Field'],
         ['BEST TRADE',best?trade(best.s.tradePercent):'N/A',best?pairName(best.id):'Unavailable'],
         ['HIGHEST DPS',maxDps?three(maxDps.s.dps):'N/A',maxDps?pairName(maxDps.id):'Unavailable'],
         ['MOST REPORTS',maxReports?num(maxReports.s.battles):'N/A',maxReports?pairName(maxReports.id):'Unavailable']
@@ -1096,7 +1100,7 @@
       });
       const TOP_T=271,TOP_Y=294,TOP_H=493,LEFT=M,RIGHT=M+COL+G;
       // LEFT: latest Trade % for every visible pairing, fixed 0..200% axis.
-      heading('Trade Efficiency Ranking',LEFT,TOP_T,items.length+' pairings · latest '+MODE_DAYS+'-day snapshot');
+      heading('Trade Efficiency Ranking',LEFT,TOP_T,items.length+' pairings · latest '+MODE_ADJ+' snapshot');
       box(LEFT,TOP_Y,COL,TOP_H,15,P.chart);
       txt('●',LEFT+22,TOP_Y+30,17,P.green,750);txt('Positive >100%',LEFT+39,TOP_Y+30,14,P.green,650);
       txt('●',LEFT+213,TOP_Y+30,17,P.red,750);txt('Negative <100%',LEFT+230,TOP_Y+30,14,P.red,650);
@@ -1177,7 +1181,7 @@
       // LOWER ROW: two compact, complete tables with every visible row.
       const TABLE_TITLE=814,TABLE_Y=837,TABLE_H=472,HEADER_H=40,DATA_FROM=TABLE_Y+HEADER_H,DATA_BOTTOM=TABLE_Y+TABLE_H-12;
       const rowH=Math.min(28,(DATA_BOTTOM-DATA_FROM)/Math.max(items.length,1));
-      heading('Trade Ranking & Battle Reports',LEFT,TABLE_TITLE,'Δ pp vs earlier distinct '+MODE_DAYS+'d snapshot');
+      heading('Trade Ranking & Battle Reports',LEFT,TABLE_TITLE,'Δ pp vs earlier distinct '+MODE_SHORT+' snapshot');
       box(LEFT,TABLE_Y,COL,TABLE_H,14,P.panel);
       box(LEFT,TABLE_Y,COL,HEADER_H,11,'#1c2c41',null);
       const rx=[LEFT+23,LEFT+73,LEFT+COL-403,LEFT+COL-237,LEFT+COL-20];
@@ -1214,7 +1218,7 @@
       ];
       const rightInsights=[
         'Low sample (<250 governors): '+low.length+' pairing(s). Amber marks identify the affected pairings.',
-        'Δ pp requires an earlier distinct verified '+MODE_DAYS+'d/Open Field site snapshot; otherwise N/A.',
+        'Δ pp requires an earlier distinct verified '+MODE_SHORT+'/Open Field site snapshot; otherwise N/A.',
         'Primary / secondary commander direction is preserved for every pairing.'
       ];
       let liY=1385,riY=1385;
@@ -1283,7 +1287,7 @@
       function drawKpis(y){
         const v=all.filter(x=>x.s),best=v[0],dps=v.length?v.reduce((a,b)=>b.s.dps>a.s.dps?b:a):null,biggest=v.length?v.reduce((a,b)=>b.s.battles>a.s.battles?b:a):null;
         const stats=[
-          ['VALIDATED PAIRS',`${v.length}/${cfg[type].ids.length}`,MODE_DAYS+'d / Open Field'],
+          ['VALIDATED PAIRS',`${v.length}/${cfg[type].ids.length}`,MODE_SHORT+' / Open Field'],
           ['BEST TRADE',best?trade(best.s.tradePercent):'N/A',best?pairName(best.id):'Unavailable'],
           ['HIGHEST DPS',dps?three(dps.s.dps):'N/A',dps?pairName(dps.id):'Unavailable'],
           ['MOST REPORTS',biggest?num(biggest.s.battles):'N/A',biggest?pairName(biggest.id):'Unavailable']
@@ -1384,7 +1388,7 @@
             if(bx+82<x+(col+1)*548-10)lowSampleBadge(bx,yy);
           }
         });
-        t(`Rolling ${state.trendDays}-day window · Actual ${MODE_DAYS}d / Open Field site generations only`,x+25,panelY+panelH-20,12,P.muted2,550);
+        t(`Rolling ${state.trendDays}-day window · Actual ${MODE_SHORT} / Open Field site generations only`,x+25,panelY+panelH-20,12,P.muted2,550);
         return y+panelH+44;
       }
 
@@ -1443,7 +1447,7 @@
           insights.push(`Highest DPS: ${pairName(dps.id)} (${three(dps.s.dps)}). Largest dataset: ${pairName(largest.id)} (${num(largest.s.battles)} battle reports; ${num(largest.s.uniqueGovernors)} unique governors).`);
           if(low.length)insights.push(`Low governor sample: ${low.map(x=>`${pairName(x.id)} (${num(x.s.uniqueGovernors)})`).join('; ')}.`);
         }else insights.push('No validated statistics available for this class.');
-        insights.push('Changes require an earlier DISTINCT verified '+MODE_DAYS+'-day/Open Field site snapshot; otherwise Δ pp is N/A.');
+        insights.push('Changes require an earlier DISTINCT verified '+MODE_ADJ+'/Open Field site snapshot; otherwise Δ pp is N/A.');
         insights.push(`Commander direction is preserved. ${type==='inf'?'Bai Qi / Yi Do differs from Yi Do / Bai Qi.':type==='cav'?'William Marshal / Ivan IV differs from Ivan IV / William Marshal.':'Hermann / Zhuge Liang differs from Zhuge Liang / Hermann.'}`);
         let needed=29;
         insights.forEach(s=>needed+=wrap(s,maxW,13,510).length*23+11);
@@ -1503,7 +1507,7 @@
         const next=Number(button.dataset.windowMode);
         if(next===MODE_DAYS)return;
         const url=new URL(location.href);
-        url.searchParams.set('mode',String(next));
+        url.searchParams.set('mode',next===30?'1m':'7');
         url.searchParams.set('troop',state.active);
         location.assign(url.href);
       });
@@ -1515,13 +1519,13 @@
         const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
         while(walk.nextNode()){
           walk.currentNode.nodeValue=walk.currentNode.nodeValue
-            .replace(/7-day Open Field/gi,'30-day Open Field')
+            .replace(/7-day Open Field/gi,'1-month Open Field')
             .replace(/7 Days \/ Open Field/g,MODE_LABEL)
-            .replace(/7d \/ Open Field/g,'30d / Open Field')
-            .replace(/Loading 7-day trade history/,'Loading 30-day Open Field snapshot history');
+            .replace(/7d \/ Open Field/g,'1m / Open Field')
+            .replace(/Loading 7-day trade history/,'Loading 1-month Open Field snapshot history');
         }
       }
-      document.querySelector('meta[name="description"]').content='Rise of Kingdoms combat trade analytics: 30 days, Open Field, Infantry, Cavalry and Archer.';
+      document.querySelector('meta[name="description"]').content='Rise of Kingdoms combat trade analytics: 1 month, Open Field, Infantry, Cavalry and Archer.';
     }
     applyDashboardLayer();
     render();

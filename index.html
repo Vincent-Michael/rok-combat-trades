@@ -985,10 +985,10 @@
       const b=verifiedBuild(p.s),q=qualityMetrics(b),core=coreEquipmentMetrics(b),acc=accessoryMetrics(b);
       const awake=v=>v==null?'N/A':qAwake(v)+' / 5';
       const metric=(label,v,format,scale)=>'<div class="sq-metric"><span>'+label+'</span><strong'+(v==null?' class="sq-na"':'')+'>'+format(v)+'</strong>'+(v==null?'':'<div class="sq-meter" aria-hidden="true"><i style="width:'+Math.max(0,Math.min(100,v/scale*100))+'%"></i></div>')+'</div>';
-      const equipment=(title,m,legendary=false)=>'<div class="sq-group"><h4>'+title+'</h4><div class="sq-metrics">'+metric('Avg. Awakening',m.awake,awake,5)+metric('Iconic II–III',m.mid,qPct,100)+metric('Iconic IV–V',m.high,qPct,100)+metric('Special Talent',m.talent,qPct,100)+(legendary?metric('Legendary Equipment',m.legendary,qPct,100):'')+'</div></div>';
+      const equipment=(title,m)=>'<div class="sq-group"><h4>'+title+'</h4><div class="sq-metrics">'+metric('Avg. Awakening',m.awake,awake,5)+metric('Iconic II–III',m.mid,qPct,100)+metric('Iconic IV–V',m.high,qPct,100)+metric('Special Talent',m.talent,qPct,100)+'</div></div>';
       const head='<details class="setup-quality" data-setup-quality="'+esc(key)+'"'+(open?' open':'')+'><summary><svg class="sq-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7l9-4Z"/></svg>Equipment Quality <span class="sq-hint">'+(b?'Primary commander':'N/A')+'</span><svg class="sq-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="setup-quality-body">';
       if(!b)return head+'<div class="sq-missing">No verified equipment or armament data for this pairing in '+esc(MODE_LABEL)+'.</div></div></details>';
-      let html=head+equipment('Equipment · All Slots',q,true)+equipment('Weapon – Boots · Average',core)+equipment('Accessories · Both Slots Combined',acc);
+      let html=head+equipment('Equipment · All Slots',q)+equipment('Weapon – Boots · Average',core)+equipment('Accessories · Both Slots Combined',acc);
       html+='<div class="sq-group"><h4>Armaments</h4><div class="sq-metrics">'+metric('Special Inscriptions',q.inscription,qPct,100)+metric('Rare Inscriptions',q.rareInscription,qPct,100)+'</div></div>';
       if(q.iconicTotal){
         const levels=['None','I','II','III','IV','V'];

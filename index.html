@@ -87,6 +87,9 @@
     .trend-plot [data-trend-point]{cursor:pointer}.trend-plot [data-trend-point].trend-point-hover{r:8;stroke:#ffffff;stroke-width:2.2;opacity:1}.trend-plot [data-trend-point][aria-pressed="true"]{r:8;stroke:#fff;stroke-width:2.5;opacity:1}.trend-plot.trend-point-near{cursor:pointer}.trend-plot .trend-line{pointer-events:none}
       .window-mode{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px;border:1px solid var(--stroke);border-radius:12px;background:#172333}.window-mode-label{font-size:12px;color:var(--muted);font-weight:700}.window-mode-buttons{display:flex;gap:6px;flex:0 1 420px}.window-mode-buttons button{flex:1;min-width:0;padding:11px 12px;border:1px solid #48536a;border-radius:8px;background:#101b29;color:#dce7f5;font-weight:750;cursor:pointer;white-space:nowrap}.window-mode-buttons button[aria-pressed="true"]{background:#d6a960;border-color:#ebc17d;color:#122031}.window-mode-buttons button:focus-visible{outline:2px solid #ebc17d;outline-offset:3px}@media(max-width:540px){.window-mode{gap:8px}.window-mode-buttons{flex-basis:100%}.window-mode-buttons button{padding:10px 5px;font-size:12px}}
     .rank-group{display:inline-grid;grid-template-columns:22px 33px;gap:4px;align-items:center;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}.chart-name .rank-group{margin-right:8px}.rank-value{color:#9fb0c9}.rank-change{font-size:11px;text-align:left}.rank-change.pos{color:var(--green)}.rank-change.neg{color:var(--red)}.rank-change.neutral{color:var(--muted2)}.ranknum{white-space:nowrap}
+  
+    .layer-setup .hero{padding-bottom:18px}.layer-setup #reportPanel,.layer-setup .report-toolbar{display:none!important}.setup-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.setup-panel{background:linear-gradient(135deg,#182637,#121c2b);border:1px solid #344258;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}.setup-panel h2,.setup-group h3{margin:0;font-size:17px;font-weight:750}.setup-caption{font-size:12px;color:var(--muted);margin:7px 0 0}.setup-counts,.setup-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}.setup-count,.setup-stat{background:#101b2a;border:1px solid #35465e;border-radius:10px;padding:13px;min-width:0}.setup-count label{display:block;color:#cad7e8;font-size:12px;font-weight:700;margin-bottom:8px}.setup-select{width:100%;min-width:0;min-height:40px;padding:8px 10px;background:#0d1826;border:1px solid #45566e;border-radius:8px;color:#e8eff9;font:inherit;font-size:13px}.setup-select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.setup-actions,.setup-options{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.setup-options{margin:14px 0;font-size:12px;color:#c1cee0;gap:14px 24px}.setup-options label,.setup-lock{display:inline-flex;align-items:center;gap:7px;cursor:pointer}.setup-options input,.setup-lock input{accent-color:#e0b56d;width:15px;height:15px}.setup-stat .setup-caption{margin:0;font-size:10px;letter-spacing:.08em;text-transform:uppercase}.setup-stat strong{display:block;margin-top:5px;font-size:25px;font-variant-numeric:tabular-nums}.setup-stat strong.pos,.setup-trade.pos{color:var(--green)}.setup-stat strong.neg,.setup-trade.neg{color:var(--red)}.setup-status{min-height:42px;padding:11px 13px;border:1px solid #35465e;border-radius:9px;font-size:12px;color:#b9c9de;background:#101b2a;margin:13px 0 0}.setup-status.warn{border-color:#9c7945;color:#f1bf6b}.setup-status.good{border-color:#28734a;color:#85e7a7}.setup-group{margin:0 0 18px}.setup-group-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 9px}.setup-group-head span{font-size:12px;color:var(--muted)}.setup-marches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.setup-march{border:1px solid #35465e;border-radius:12px;background:#121e2e;padding:13px;min-width:0}.setup-march-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px;font-size:12px;font-weight:700;color:#c3d0e3}.setup-lock{font-size:11px;font-weight:600;color:var(--muted)}.setup-march-info{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:11px}.setup-trade{font-size:18px;font-weight:750;color:#dbe5f1;font-variant-numeric:tabular-nums}.setup-march .setup-caption{font-size:11px}.setup-bad{color:#f1bf6b}.setup-footer{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 25px}.setup-nav{min-width:0}.setup-nav span{white-space:normal}.setup-toolbar .action:disabled{opacity:.5;cursor:default}@media(max-width:850px){.topbar-inner .layer-nav{flex-wrap:wrap}.layer-nav a{min-width:0;white-space:normal}.layer-nav a svg{flex:none}.setup-marches{grid-template-columns:1fr}}@media(max-width:540px){.setup-panel{padding:13px}.setup-counts,.setup-kpis{gap:6px}.setup-count,.setup-stat{padding:9px}.setup-count label{font-size:11px}.setup-stat strong{font-size:19px}.setup-stat .setup-caption{font-size:9px}.setup-select{font-size:12px;padding:7px}.setup-actions .action{flex:1 1 130px}.setup-options{gap:10px}.setup-toolbar .action{flex:none}}
+
   </style>
 </head>
 <body>
@@ -95,11 +98,12 @@
     <nav class="layer-nav" aria-label="Dashboard views">
       <a href="#top" id="navTrades" data-layer-link="trades" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19h18M5 15l4-5 4 3 6-7M15 6h4v4"/></svg>Combat Trades</a>
       <a href="#equipment" id="navEquipment" data-layer-link="equipment"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7l9-4ZM9 12l2 2 4-4"/></svg>Equipment / Inscriptions</a>
+      <a href="#setup" id="navSetup" class="setup-nav" data-layer-link="setup"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M10 17v4"/></svg><span>March Setup Optimizer</span></a>
     </nav>
     <div class="top-right"><a class="build-version" id="buildVersion" href="https://github.com/Vincent-Michael/rok-combat-trades/commit/__ROK_BUILD_COMMIT__" target="_blank" rel="noopener noreferrer" title="Published website build · __ROK_BUILD_UTC__ · Commit __ROK_BUILD_SHORT_SHA__"><span class="build-version-label">__ROK_BUILD_VERSION__</span><span class="build-version-sha">__ROK_BUILD_SHORT_SHA__</span></a><span class="pill"><span class="dot"></span>7 Days / Open Field</span><a class="toplink" href="https://rokbattles.com/combat-lab" target="_blank" rel="noopener">ROK Battles ↗</a></div>
   </div></header>
   <main id="top" class="shell">
-    <section class="hero"><div class="layer-intro" data-layer-only="trades"><div class="eyebrow">Verified combat analytics</div><h1>Trade performance.<br><span class="gold">Beyond the headlines.</span></h1><p class="intro">Track commander pairings using 7-day Open Field battle reports. Compare Kill Point efficiency, damage, sample size and combat statistics with directional accuracy.</p></div><div class="layer-intro" data-layer-only="equipment" hidden><div class="eyebrow">Verified build analytics</div><h1>Equipment &amp;<br><span class="gold">Inscriptions.</span></h1><p class="intro">Compare equipment quality, Awakening, Special Talent and Special / Rare Inscriptions for up to four commander pairings, using the same verified 7-day Open Field snapshots.</p></div><div class="context"><span class="mini"><b id="monitoredPairsTotal">37</b> Monitored pairings</span><span class="mini"><b>3</b> Troop types</span><span class="mini">Primary → Secondary</span></div></section>
+    <section class="hero"><div class="layer-intro" data-layer-only="trades"><div class="eyebrow">Verified combat analytics</div><h1>Trade performance.<br><span class="gold">Beyond the headlines.</span></h1><p class="intro">Track commander pairings using 7-day Open Field battle reports. Compare Kill Point efficiency, damage, sample size and combat statistics with directional accuracy.</p></div><div class="layer-intro" data-layer-only="equipment" hidden><div class="eyebrow">Verified build analytics</div><h1>Equipment &amp;<br><span class="gold">Inscriptions.</span></h1><p class="intro">Compare equipment quality, Awakening, Special Talent and Special / Rare Inscriptions for up to four commander pairings, using the same verified 7-day Open Field snapshots.</p></div><div class="layer-intro" data-layer-only="setup" hidden><div class="eyebrow">Commander lineup builder</div><h1>Build your marches.<br><span class="gold">Optimize your setup.</span></h1><p class="intro">Choose your preferred troop mix, select or lock commander pairings, and find the highest average observed Trade % without using a commander twice.</p></div><div class="context"><span class="mini"><b id="monitoredPairsTotal">37</b> Monitored pairings</span><span class="mini"><b>3</b> Troop types</span><span class="mini">Primary → Secondary</span></div></section>
     <div class="window-mode" role="group" aria-label="Open Field reporting period"><span class="window-mode-label">OPEN FIELD MODE</span><div class="window-mode-buttons"><button type="button" data-window-mode="7" aria-pressed="true">7 Days / Open Field</button><button type="button" data-window-mode="30" aria-pressed="false">1 Month / Open Field</button></div></div>
     <div class="overview" data-layer-only="trades" aria-label="Overview of the top commander pairings"><div class="overview-card"><div><div class="small">🛡 Infantry leader</div><div class="leader" id="heroInfPair">Loading from GitHub…</div><div class="tip" id="heroInfTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroInfRate">—</div></div><div class="overview-card"><div><div class="small">♞ Cavalry leader</div><div class="leader" id="heroCavPair">Loading from GitHub…</div><div class="tip" id="heroCavTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroCavRate">—</div></div><div class="overview-card"><div><div class="small">🏹 Archer leader</div><div class="leader" id="heroArchPair">Loading from GitHub…</div><div class="tip" id="heroArchTip">Trade efficiency · 7-day Open Field</div></div><div class="rate" id="heroArchRate">—</div></div></div>
     <div class="report-toolbar"><div class="tabs" role="tablist" aria-label="Troop class"><button class="tab" id="tab-inf" role="tab" aria-controls="reportPanel" aria-selected="true" data-tab="inf">🛡 Infantry <span class="count">13</span></button><button class="tab" id="tab-cav" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="cav">♞ Cavalry <span class="count">14</span></button><button class="tab" id="tab-arch" role="tab" aria-controls="reportPanel" aria-selected="false" data-tab="arch">🏹 Archer <span class="count">10</span></button></div><div class="toolbar-actions"><input class="search" id="search" type="search" autocomplete="off" aria-label="Filter commander pairings" placeholder="Search commander pairing…"><div class="capture-actions" data-layer-only="trades"><select class="capture-mode" id="screenshotMode" aria-label="Screenshot contents"><option value="report">Full report</option><option value="chart">Trade chart</option><option value="trend" id="trendScreenshotOption">7-day trend</option></select><button class="action capture-button" id="screenshotBtn" title="Save a high-resolution PNG after verified GitHub statistics are loaded"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button></div><button class="action" data-layer-only="trades" id="exportBtn" title="Export currently visible rows as CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button class="action" data-layer-only="trades" id="discordBtn" title="Copy a compact report"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button><div class="quality-export-actions" data-layer-only="equipment" hidden><label class="section-sub" for="qualityExportScope">Export</label><select class="quality-select" id="qualityExportScope" aria-label="Equipment export scope"><option value="selected" selected>Selected pairs</option><option value="all">All visible pairs</option></select><button type="button" class="action capture-button" id="qualityPngBtn" title="Export landscape PNG (up to 4 pairs per page); multiple pages download as ZIP"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="qualityCsvBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v4h16v-4"/></svg>Export CSV</button><button type="button" class="action" id="qualityDiscordBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Discord Summary</button></div><button class="action primary" id="refreshBtn" title="Re-fetch the latest saved GitHub monitor data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.6L3 9m0-6v6h6M4 13a8 8 0 0 0 14.5 4.6L21 15m0 6v-6h-6"/></svg>Sync GitHub</button></div></div>
@@ -143,6 +147,22 @@
         <p class="quality-note">Awakening and Iconic II–III / IV–V shares are measured among legendary pieces with valid Iconic-level observations only. Special Talent is the observed refinement outcome, not the number of refinement attempts. N/A means no verified build data for this snapshot.</p>
         <details class="quality-detail" id="qualityDetails"><summary class="quality-open">Show Equipment &amp; Armament Details</summary><div id="qualityDetailBody"></div></details>
       </section>
+    </section>
+    <section id="marchSetupView" data-layer-only="setup" hidden aria-label="March Setup Optimizer">
+      <div class="setup-toolbar"><div><h2 style="margin:0;font-size:19px">March Setup Optimizer</h2><div class="setup-caption" id="setupSource">Waiting for verified GitHub data…</div></div><button type="button" class="action" id="setupRefresh">↻ Sync GitHub</button></div>
+      <div class="setup-panel"><h2>1. Preferred troop mix</h2><p class="setup-caption">Set the number of marches per troop type (up to 7 in total).</p>
+        <div class="setup-counts">
+          <div class="setup-count"><label for="setupCountInf">🛡 Infantry</label><select class="setup-select" data-setup-count="inf" id="setupCountInf" aria-label="Infantry marches"></select></div>
+          <div class="setup-count"><label for="setupCountCav">♞ Cavalry</label><select class="setup-select" data-setup-count="cav" id="setupCountCav" aria-label="Cavalry marches"></select></div>
+          <div class="setup-count"><label for="setupCountArch">🏹 Archer</label><select class="setup-select" data-setup-count="arch" id="setupCountArch" aria-label="Archer marches"></select></div>
+        </div><div class="setup-options"><label><input id="setupLargeSample" type="checkbox"> At least 250 unique governors</label><label><input id="setupFresh" type="checkbox"> Fresh data only</label></div>
+        <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear">Clear marches</button><button type="button" class="action" id="setupUnlock">Unlock all</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
+        <div class="setup-status" id="setupStatus" role="status" aria-live="polite"></div>
+        <div class="setup-kpis" aria-label="Setup statistics"><div class="setup-stat"><p class="setup-caption">Selected marches</p><strong id="setupFilled">0 / 7</strong></div><div class="setup-stat"><p class="setup-caption">Avg. trade</p><strong id="setupAvg">—</strong></div><div class="setup-stat"><p class="setup-caption">Weakest trade</p><strong id="setupWeak">—</strong></div></div>
+      </div>
+      <div class="section-head"><h2>2. Your commander pairings</h2><div class="section-sub">Lock a march to keep it during optimization.</div></div>
+      <div id="setupMarches"></div>
+      <p class="setup-footer">Optimization maximizes the arithmetic mean of the selected pairings' observed Trade %. Each march has equal weight; a commander cannot be used in any other primary or secondary slot. Only monitored, verified directional pairings are available. These are individual historical trade statistics, not a simulation of multi-march combat, equipment compatibility, buffs or actual account troop capacity.</p>
     </section>
     <footer class="footer"><span>RoK Combat Lab · Community analytics dashboard · 7d / Open Field</span><span>Data source: RoK Battles via the linked GitHub monitoring repository. Not affiliated with Lilith Games.</span><span class="footer-build">Build __ROK_BUILD_VERSION__ · __ROK_BUILD_UTC__</span><span class="creator-credit">Made by <strong>Vinc69cmAløT</strong></span></footer>
   </main>
@@ -883,12 +903,159 @@
     $('qualityPngBtn').addEventListener('click',exportQualityPNG);
     $('qualityCsvBtn').addEventListener('click',exportQualityCSV);
     $('qualityDiscordBtn').addEventListener('click',copyQualityDiscord);
+
+    const SETUP_TYPES=['inf','cav','arch'],SETUP_MAX=7,SETUP_KEY='rokCombatSetup.v1';
+    const setupIcons={inf:'🛡',cav:'♞',arch:'🏹'};
+    function setupDefault(){return {counts:{inf:3,cav:2,arch:2},slots:{inf:[],cav:[],arch:[]},large:false,fresh:false};}
+    function readSetup(){
+      const base=setupDefault();
+      try{
+        const saved=JSON.parse(localStorage.getItem(SETUP_KEY)||'null');
+        if(saved&&SETUP_TYPES.every(t=>Number.isInteger(saved.counts?.[t])&&saved.counts[t]>=0&&saved.counts[t]<=SETUP_MAX)&&SETUP_TYPES.reduce((n,t)=>n+saved.counts[t],0)<=SETUP_MAX){
+          base.counts=saved.counts;base.large=Boolean(saved.large);base.fresh=Boolean(saved.fresh);
+          for(const t of SETUP_TYPES)if(Array.isArray(saved.slots?.[t]))base.slots[t]=saved.slots[t].slice(0,base.counts[t]).map(x=>({id:typeof x?.id==='string'&&/^\d+-\d+$/.test(x.id)?x.id:'',locked:Boolean(x?.id&&x.locked)}));
+        }
+      }catch(e){}
+      return base;
+    }
+    const setup=readSetup();
+    let setupMessage='',setupMessageKind='';
+    function resizeSetup(){for(const t of SETUP_TYPES){setup.slots[t]=setup.slots[t].slice(0,setup.counts[t]);while(setup.slots[t].length<setup.counts[t])setup.slots[t].push({id:'',locked:false});}}
+    resizeSetup();
+    function saveSetup(){try{localStorage.setItem(SETUP_KEY,JSON.stringify(setup));}catch(e){}}
+    function setupTotal(){return SETUP_TYPES.reduce((n,t)=>n+setup.counts[t],0);}
+    function setupPairs(){
+      return Object.fromEntries(SETUP_TYPES.map(t=>[t,Object.entries(state.data[t].snapshots||{}).filter(([id,s])=>validRecord(id,s)&&id.split('-')[0]!==id.split('-')[1]).map(([id,s])=>({id,type:t,ids:id.split('-'),score:Number(s.tradePercent),s})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))]));
+    }
+    function setupEligible(p){return (!setup.large||(hasNumber(p.s.uniqueGovernors)&&Number(p.s.uniqueGovernors)>=LOW_SAMPLE_GOVERNORS))&&(!setup.fresh||(state.sync[p.type]==='github'&&snapshotFreshness(p.s)==='fresh'&&!state.data[p.type].lastErrors?.[p.id]));}
+    // Exact constrained search. Branch-and-bound uses a conflict-free optimistic upper bound.
+    function solveMarchSetup(pools,counts,locked){
+      const types=['inf','cav','arch'],used=new Set(),fixed=[],remaining={...counts};
+      let fixedScore=0;
+      for(const p of locked){
+        if(!p||!types.includes(p.type)||!pools[p.type].some(q=>q.id===p.id)||remaining[p.type]<=0||p.ids[0]===p.ids[1]||p.ids.some(id=>used.has(id)))return {error:'Locked marches conflict or do not meet the selected filters.'};
+        p.ids.forEach(id=>used.add(id));remaining[p.type]--;fixed.push(p);fixedScore+=p.score;
+      }
+      const groups=types.filter(t=>remaining[t]>0).map(t=>({t,need:remaining[t],items:pools[t].filter(p=>!p.ids.some(id=>used.has(id))).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))})).sort((a,b)=>(a.items.length-a.need)-(b.items.length-b.need)||a.t.localeCompare(b.t));
+      if(groups.some(g=>g.items.length<g.need))return {error:'Not enough eligible pairings for this troop mix.'};
+      let best=null,bestScore=-Infinity;const chosen=[];
+      function bound(gi,start,need){
+        let sum=0;
+        for(let g=gi;g<groups.length;g++){
+          const group=groups[g];let left=g===gi?need:group.need;
+          for(let i=g===gi?start:0;i<group.items.length&&left>0;i++){const p=group.items[i];if(!p.ids.some(id=>used.has(id))){sum+=p.score;left--;}}
+          if(left>0)return -Infinity;
+        }
+        return sum;
+      }
+      function dfs(gi,start,need,score){
+        if(gi===groups.length){if(score>bestScore+1e-9){bestScore=score;best=[...fixed,...chosen];}return;}
+        if(need===0){dfs(gi+1,0,groups[gi+1]?.need||0,score);return;}
+        if(score+bound(gi,start,need)<=bestScore+1e-9)return;
+        const items=groups[gi].items;
+        for(let i=start;i<=items.length-need;i++){
+          const p=items[i];if(p.ids.some(id=>used.has(id)))continue;
+          p.ids.forEach(id=>used.add(id));chosen.push(p);
+          dfs(gi,i+1,need-1,score+p.score);
+          chosen.pop();p.ids.forEach(id=>used.delete(id));
+        }
+      }
+      dfs(0,0,groups[0]?.need||0,fixedScore);
+      return best?{pairs:best,score:bestScore}:{error:'No complete setup with unique commanders matches this troop mix and locked marches.'};
+    }
+    function setupSetMessage(message='',kind=''){setupMessage=message;setupMessageKind=kind;}
+    function setupSelection(pools){
+      const used=new Set(),pairs=[],issues=[];
+      for(const t of SETUP_TYPES)for(const slot of setup.slots[t]){
+        if(!slot.id)continue;
+        const p=pools[t].find(x=>x.id===slot.id);
+        if(!p){issues.push(pairName(slot.id)+' has no verified data in this mode.');continue;}
+        if(p.ids.some(id=>used.has(id)))issues.push('A commander is used more than once.');
+        p.ids.forEach(id=>used.add(id));pairs.push(p);
+        if(!setupEligible(p))issues.push(pairName(p.id)+' does not meet the selected filters.');
+      }
+      return {pairs,issues};
+    }
+    function renderSetup(){
+      if(activeLayer!=='setup')return;
+      resizeSetup();
+      const pools=setupPairs(),total=setupTotal(),selection=setupSelection(pools),pairs=selection.pairs,valid=!selection.issues.length;
+      const loading=SETUP_TYPES.some(t=>state.sync[t]==='loading'),missing=SETUP_TYPES.filter(t=>setup.counts[t]>0&&state.sync[t]!=='github');
+      $('setupSource').textContent=MODE_LABEL+' · '+SETUP_TYPES.map(t=>cfg[t].name+': '+pools[t].length+' verified'+(state.sync[t]==='error'?' (sync failed)':state.sync[t]==='loading'?' (loading)':'')).join(' · ');
+      for(const el of document.querySelectorAll('[data-setup-count]')){
+        const t=el.dataset.setupCount,limit=SETUP_MAX-total+setup.counts[t];
+        el.innerHTML=Array.from({length:limit+1},(_,i)=>'<option value="'+i+'"'+(i===setup.counts[t]?' selected':'')+'>'+i+'</option>').join('');
+      }
+      $('setupLargeSample').checked=setup.large;$('setupFresh').checked=setup.fresh;
+      const score=pairs.length&&valid?pairs.reduce((n,p)=>n+p.score,0)/pairs.length:null,weak=pairs.length&&valid?Math.min(...pairs.map(p=>p.score)):null;
+      $('setupFilled').textContent=pairs.length+' / '+total;
+      for(const [id,value] of [['setupAvg',score],['setupWeak',weak]]){$(id).textContent=value===null?'—':trade(value);$(id).className=value===null?'':cls(value);}
+      $('setupOptimize').disabled=loading||total===0;
+      $('setupCopy').disabled=!pairs.length||!valid||pairs.length!==total;
+      const status=$('setupStatus');
+      const warning=selection.issues[0]||(missing.length?'Data not synchronized for: '+missing.map(t=>cfg[t].name).join(', ')+'. Retained snapshots may be shown.':'');
+      status.className='setup-status '+(warning?'warn':setupMessageKind);
+      status.textContent=warning+(warning&&setupMessage?' · ':'')+setupMessage|| (loading?'Loading all troop types…':total===0?'Choose at least one march.':'Choose your pairings or click Optimize setup. '+total+' / '+SETUP_MAX+' march slots configured.');
+      let html='';
+      for(const t of SETUP_TYPES){
+        if(!setup.counts[t])continue;
+        const group=setup.slots[t];
+        html+='<div class="setup-group"><div class="setup-group-head"><h3>'+setupIcons[t]+' '+cfg[t].name+'</h3><span>'+group.filter(x=>x.id).length+' / '+group.length+' selected</span></div><div class="setup-marches">';
+        group.forEach((slot,i)=>{
+          const current=pools[t].find(p=>p.id===slot.id);
+          const other=new Set(SETUP_TYPES.flatMap(k=>setup.slots[k].filter((x,j)=>!(k===t&&j===i)&&x.id).flatMap(x=>x.id.split('-'))));
+          let opts='<option value="">Select commander pairing…</option>';
+          if(slot.id&&!current)opts+='<option value="'+esc(slot.id)+'" selected>'+esc(pairName(slot.id))+' · No data</option>';
+          for(const p of pools[t]){
+            const selected=p.id===slot.id,conflict=p.ids.some(id=>other.has(id)),eligible=setupEligible(p);
+            opts+='<option value="'+esc(p.id)+'"'+(selected?' selected':'')+(!selected&&(conflict||!eligible)?' disabled':'')+'>'+esc(pairName(p.id))+' · '+trade(p.score)+(conflict?' · In use':!eligible?' · Filtered':'')+'</option>';
+          }
+          let detail='<span>No pairing selected</span>';
+          if(current){
+            const flags=[isLowSample(current.s)?'Low sample':'',snapshotFreshness(current.s)!=='fresh'?snapshotFreshness(current.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[current.id]?'Update failed':''].filter(Boolean);
+            detail='<span class="setup-trade '+cls(current.score)+'">'+trade(current.score)+'</span><span>'+num(current.s.uniqueGovernors)+' governors · '+num(current.s.battles)+' reports</span><a href="'+pairURL(current.id)+'" target="_blank" rel="noopener noreferrer">Combat Lab ↗</a>';
+            if(flags.length)detail+='<span class="setup-bad">'+esc(flags.join(' · '))+'</span>';
+          }else if(slot.id)detail='<span class="setup-bad">No verified snapshot for this pairing.</span>';
+          html+='<article class="setup-march"><div class="setup-march-head"><span>March '+(i+1)+'</span><label class="setup-lock"><input type="checkbox" data-setup-lock="'+t+':'+i+'"'+(slot.locked?' checked':'')+(!slot.id?' disabled':'')+'> Lock</label></div><select class="setup-select" aria-label="'+cfg[t].name+' march '+(i+1)+'" data-setup-pair="'+t+':'+i+'">'+opts+'</select><div class="setup-march-info">'+detail+'</div></article>';
+        });
+        html+='</div></div>';
+      }
+      $('setupMarches').innerHTML=html||'<div class="empty">No march slots selected.</div>';
+    }
+    function optimizeSetup(){
+      const pools=setupPairs(),eligible=Object.fromEntries(SETUP_TYPES.map(t=>[t,pools[t].filter(setupEligible)])),locked=[];
+      for(const t of SETUP_TYPES)for(const slot of setup.slots[t])if(slot.locked){const p=eligible[t].find(x=>x.id===slot.id);if(!p){setupSetMessage('A locked pairing is unavailable or filtered out. Unlock it or adjust the filters.','warn');renderSetup();return;}locked.push(p);}
+      const result=solveMarchSetup(eligible,setup.counts,locked);
+      if(result.error){setupSetMessage(result.error+' Adjust your troop mix, filters or locks.','warn');renderSetup();return;}
+      const lockedKeys=new Set(locked.map(p=>p.type+':'+p.id));
+      for(const t of SETUP_TYPES){const free=result.pairs.filter(p=>p.type===t&&!lockedKeys.has(t+':'+p.id)).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));for(const slot of setup.slots[t])if(!slot.locked)slot.id=free.shift()?.id||'';}
+      saveSetup();setupSetMessage('Optimized '+result.pairs.length+' marches · Highest average observed Trade % for the selected constraints.','good');renderSetup();
+    }
+    for(const el of document.querySelectorAll('[data-setup-count]'))el.addEventListener('change',()=>{const t=el.dataset.setupCount,n=Number(el.value);if(Number.isInteger(n)&&n>=0&&setupTotal()-setup.counts[t]+n<=SETUP_MAX){setup.counts[t]=n;resizeSetup();saveSetup();setupSetMessage();}renderSetup();});
+    for(const [id,key] of [['setupLargeSample','large'],['setupFresh','fresh']])$(id).addEventListener('change',()=>{setup[key]=$(id).checked;saveSetup();setupSetMessage();renderSetup();});
+    $('setupMarches').addEventListener('change',e=>{
+      const el=e.target;
+      if(el.matches('[data-setup-pair]')){const [t,i]=el.dataset.setupPair.split(':');setup.slots[t][i]={id:el.value,locked:Boolean(el.value)};}
+      else if(el.matches('[data-setup-lock]')){const [t,i]=el.dataset.setupLock.split(':');setup.slots[t][i].locked=el.checked&&Boolean(setup.slots[t][i].id);}
+      else return;
+      saveSetup();setupSetMessage();renderSetup();
+    });
+    $('setupOptimize').addEventListener('click',optimizeSetup);
+    $('setupClear').addEventListener('click',()=>{for(const t of SETUP_TYPES)setup.slots[t]=[];resizeSetup();saveSetup();setupSetMessage();renderSetup();});
+    $('setupUnlock').addEventListener('click',()=>{for(const t of SETUP_TYPES)for(const slot of setup.slots[t])slot.locked=false;saveSetup();setupSetMessage();renderSetup();});
+    $('setupRefresh').addEventListener('click',async()=>{const b=$('setupRefresh');b.disabled=true;try{await refresh();}finally{b.disabled=false;renderSetup();}});
+    $('setupCopy').addEventListener('click',async()=>{
+      const sel=setupSelection(setupPairs());if(sel.issues.length||sel.pairs.length!==setupTotal()||!sel.pairs.length)return;
+      const lines=['**RoK Combat Lab — March Setup**',MODE_LABEL,'',...SETUP_TYPES.filter(t=>setup.counts[t]).flatMap(t=>['**'+cfg[t].name+' ('+setup.counts[t]+')**',...sel.pairs.filter(p=>p.type===t).map(p=>pairName(p.id)+' — '+trade(p.score)+' · '+num(p.s.uniqueGovernors)+' governors'),'']),'Average observed Trade: '+trade(sel.pairs.reduce((n,p)=>n+p.score,0)/sel.pairs.length),'Individual historical pair statistics; not a multi-march simulation.','Made by Vinc69cmAløT'];
+      const text=lines.join('\n');try{await navigator.clipboard.writeText(text);toast('March setup copied.');}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'March setup copied.':'Clipboard blocked by browser.');}
+    });
+
     function layerFromHash(hash){
-      return ['#equipment','#buildqualitysection','#inscriptions'].includes(String(hash||'').toLowerCase())?'equipment':'trades';
+      const h=String(hash||'').toLowerCase();return ['#setup','#marchsetupview','#optimizer'].includes(h)?'setup':['#equipment','#buildqualitysection','#inscriptions'].includes(h)?'equipment':'trades';
     }
     let activeLayer=layerFromHash(location.hash);
     function applyDashboardLayer(){
-      document.body.classList.toggle('layer-equipment',activeLayer==='equipment');
+      document.body.classList.toggle('layer-equipment',activeLayer==='equipment');document.body.classList.toggle('layer-setup',activeLayer==='setup');
       for(const node of document.querySelectorAll('[data-layer-only]'))node.hidden=node.dataset.layerOnly!==activeLayer;
       for(const nav of document.querySelectorAll('[data-layer-link]')){
         if(nav.dataset.layerLink===activeLayer)nav.setAttribute('aria-current','page');
@@ -896,8 +1063,8 @@
       }
     }
     function navigateDashboard(layer,updateHistory=true){
-      if(layer!=='equipment'&&layer!=='trades')return;
-      const hash=layer==='equipment'?'#equipment':'#top';
+      if(!['equipment','trades','setup'].includes(layer))return;
+      const hash=layer==='setup'?'#setup':layer==='equipment'?'#equipment':'#top';
       if(updateHistory&&location.hash!==hash)history.pushState(null,'',hash);
       activeLayer=layer;
       applyDashboardLayer();
@@ -911,6 +1078,7 @@
     }));
     window.addEventListener('hashchange',()=>{navigateDashboard(layerFromHash(location.hash),false);});
     function render(){
+      if(activeLayer==='setup'){ $('monitoredPairsTotal').textContent=String(Object.values(cfg).reduce((n,c)=>n+c.ids.length,0));renderSetup();document.title='March Setup Optimizer | '+MODE_LABEL+' | RoK Combat Lab';return;}
       const r=selected(),type=state.active,hasData=rows(type).some(x=>x.s),msg=state.sync[type]==='loading'?'Loading verified '+MODE_LABEL+' data from GitHub…':'No verified GitHub data available. Click Sync GitHub to retry.';
       for(const t of ['inf','cav','arch']){
         const tab=$('tab-'+t);
@@ -963,19 +1131,19 @@
           state.data[type]=loadStore(type,remote);
           state.sync[type]='github';state.syncError[type]=null;good++;
           // Update the active chart only when its class changes; other classes only refresh the overview.
-          if(state.active===type)render();else renderHero();
+          if(activeLayer==='setup'||state.active===type)render();else renderHero();
         }catch(e){
           state.syncError[type]=e?.name==='AbortError'?'GitHub request timed out':String(e?.message||e);
           // A failed refresh must never be shown as a successful GitHub sync.
           // Retain validated in-memory snapshots, but explicitly mark the connection as failed.
           state.sync[type]='error';
-          if(state.active===type)render();
+          if(activeLayer==='setup'||state.active===type)render();
         }finally{clearTimeout(timer);}
       })).then(()=>{
         if(!automatic)toast(good===types.length?'All three monitor datasets synchronized from GitHub.':good?`${good}/${types.length} monitor datasets loaded; retry missing classes.`:'GitHub unavailable. No embedded statistics exist; retry the sync.');
       }).finally(()=>{
         if(!automatic){btn.disabled=false;btn.innerHTML=originalLabel;}
-        syncPromise=null;
+        syncPromise=null;if(activeLayer==='setup')renderSetup();
       });
       return syncPromise;
     }

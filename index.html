@@ -156,7 +156,7 @@
           <div class="setup-count"><label for="setupCountCav">♞ Cavalry</label><select class="setup-select" data-setup-count="cav" id="setupCountCav" aria-label="Cavalry marches"></select></div>
           <div class="setup-count"><label for="setupCountArch">🏹 Archer</label><select class="setup-select" data-setup-count="arch" id="setupCountArch" aria-label="Archer marches"></select></div>
         </div><div class="setup-options"><label><input id="setupLargeSample" type="checkbox"> At least 250 unique governors</label></div>
-        <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear" title="Clear unlocked marches only">Clear marches</button><button type="button" class="action" id="setupUnlock">Unlock all</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
+        <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear" title="Clear unlocked marches only">Clear marches</button><button type="button" class="action" id="setupUnlock">Unlock all</button><button type="button" class="action capture-button" id="setupPng" title="Export your selected marches as a high-resolution PNG" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
         <div class="setup-status" id="setupStatus" role="status" aria-live="polite"></div>
         <div class="setup-kpis" aria-label="Setup statistics"><div class="setup-stat"><p class="setup-caption">Selected marches</p><strong id="setupFilled">0 / 6</strong></div><div class="setup-stat"><p class="setup-caption">Avg. trade</p><strong id="setupAvg">—</strong></div><div class="setup-stat"><p class="setup-caption">Weakest trade</p><strong id="setupWeak">—</strong></div></div>
       </div>
@@ -919,7 +919,7 @@
       return base;
     }
     const setup=readSetup();
-    let setupMessage='',setupMessageKind='';
+    let setupMessage='',setupMessageKind='',setupExportBusy=false;
     function setupMinCount(t){return setup.slots[t].reduce((n,slot,i)=>slot.locked&&slot.id?i+1:n,0);}
     function resizeSetup(){for(const t of SETUP_TYPES){setup.slots[t]=setup.slots[t].slice(0,setup.counts[t]);while(setup.slots[t].length<setup.counts[t])setup.slots[t].push({id:'',locked:false});}}
     resizeSetup();
@@ -993,6 +993,7 @@
       for(const [id,value] of [['setupAvg',score],['setupWeak',weak]]){$(id).textContent=value===null?'—':trade(value);$(id).className=value===null?'':cls(value);}
       $('setupOptimize').disabled=loading||total===0;
       $('setupCopy').disabled=!pairs.length||!valid||pairs.length!==total;
+      $('setupPng').disabled=setupExportBusy||!pairs.length||!valid||pairs.length!==total;
       const status=$('setupStatus');
       const warning=selection.issues[0]||(missing.length?'Data not synchronized for: '+missing.map(t=>cfg[t].name).join(', ')+'. Retained snapshots may be shown.':'');
       status.className='setup-status '+(warning?'warn':setupMessageKind);
@@ -1058,6 +1059,75 @@
     $('setupClear').addEventListener('click',()=>{for(const t of SETUP_TYPES)setup.slots[t]=setup.slots[t].map(slot=>slot.locked?slot:{id:'',locked:false});saveSetup();setupSetMessage('Unlocked marches cleared. Locked marches retained.');renderSetup();});
     $('setupUnlock').addEventListener('click',()=>{for(const t of SETUP_TYPES)for(const slot of setup.slots[t])slot.locked=false;saveSetup();setupSetMessage();renderSetup();});
     $('setupRefresh').addEventListener('click',async()=>{const b=$('setupRefresh');b.disabled=true;try{await refresh();}finally{b.disabled=false;renderSetup();}});
+
+    function setupPngModel(){
+      const sel=setupSelection(setupPairs()),total=setupTotal();
+      if(sel.issues.length||!sel.pairs.length||sel.pairs.length!==total)return null;
+      const groups=SETUP_TYPES.filter(t=>setup.counts[t]).map(t=>{
+        const pairs=setup.slots[t].map(slot=>{
+          const p=sel.pairs.find(q=>q.type===t&&q.id===slot.id);
+          const flags=[isLowSample(p.s)?'Low sample':'',snapshotFreshness(p.s)!=='fresh'?snapshotFreshness(p.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[p.id]?'Update failed':''].filter(Boolean);
+          return {name:pairName(p.id),score:p.score,governors:p.s.uniqueGovernors,reports:p.s.battles,generated:simpleDate(p.s.generatedAtUTC||p.s.generatedAtMs),locked:slot.locked,flags:flags.join(' · ')};
+        });
+        return {name:cfg[t].name,average:pairs.reduce((n,p)=>n+p.score,0)/pairs.length,pairs};
+      });
+      return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,large:setup.large};
+    }
+    function drawSetupPNG(model){
+      const W=1600,M=48,S=2,H=306+model.groups.reduce((n,g)=>n+74+Math.ceil(g.pairs.length/2)*126+20,0)+104;
+      const canvas=document.createElement('canvas');canvas.width=W*S;canvas.height=H*S;
+      const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Canvas unavailable');c.setTransform(S,0,0,S,0,0);
+      const P={bg:'#0b111d',panel:'#131f30',card:'#182638',stroke:'#35465e',text:'#edf3fb',muted:'#a1aec2',gold:'#f1bf6b',green:'#22c55e',red:'#f87171'};
+      function txt(str,x,y,size=18,color=P.text,weight=500,align='left',maxW){c.font=weight+' '+size+'px Inter, system-ui, Segoe UI, sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';if(maxW)c.fillText(String(str),x,y,maxW);else c.fillText(String(str),x,y);}
+      function box(x,y,w,h,fill=P.panel,border=P.stroke,r=13){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.5;c.stroke();}}
+      const color=v=>v>100?P.green:v<100?P.red:P.text;
+      c.fillStyle=P.bg;c.fillRect(0,0,W,H);
+      // Brand mark: shield and ascending trade chart, consistent with the website.
+      box(M,30,62,62,'#162233','#b88b4d',14);
+      c.save();c.translate(M+1,31);c.beginPath();c.moveTo(30,8);c.lineTo(50,16);c.lineTo(50,31);c.quadraticCurveTo(50,44,30,55);c.quadraticCurveTo(10,44,10,31);c.lineTo(10,16);c.closePath();c.fillStyle=P.bg;c.fill();c.strokeStyle=P.gold;c.lineWidth=2;c.stroke();c.strokeStyle='#d4ab65';c.lineWidth=4;c.lineCap='round';for(const [x,y] of [[20,33],[27,27],[34,30],[41,19]]){c.beginPath();c.moveTo(x,39);c.lineTo(x,y);c.stroke();}c.restore();
+      txt('ROK COMBAT LAB',M+80,48,18,P.gold,800);txt('MARCH SETUP OPTIMIZER',M+80,76,15,P.muted,700);
+      txt(model.mode.toUpperCase(),W-M,53,18,P.gold,750,'right');
+      txt('Your march setup',M,139,39,P.text,790);
+      txt(model.groups.map(g=>g.pairs.length+' '+g.name).join('  ·  ')+(model.large?'  ·  Min. 250 governors':''),M,181,19,P.muted,550,'left',W-2*M);
+      const KW=(W-2*M-24)/3;
+      [['SELECTED MARCHES',model.total+' / '+model.total,P.text],['AVERAGE TRADE',trade(model.average),color(model.average)],['WEAKEST TRADE',trade(model.weakest),color(model.weakest)]].forEach((a,i)=>{const x=M+i*(KW+12);box(x,207,KW,83);txt(a[0],x+18,229,13,P.muted,750);txt(a[1],x+18,265,30,a[2],800);});
+      let y=316;
+      for(const group of model.groups){
+        txt(group.name.toUpperCase()+' · '+group.pairs.length+' '+(group.pairs.length===1?'MARCH':'MARCHES'),M,y+17,21,P.gold,800);
+        txt('Avg. Trade: '+trade(group.average),W-M,y+17,22,color(group.average),750,'right');
+        const cw=(W-2*M-14)/2,top=y+47;
+        group.pairs.forEach((p,i)=>{
+          const x=M+(i%2)*(cw+14),yy=top+Math.floor(i/2)*126;
+          box(x,yy,cw,114,P.card,p.locked?'#9c7945':P.stroke,11);
+          txt('MARCH '+(i+1)+(p.locked?'  ·  LOCKED':''),x+17,yy+18,12,p.locked?P.gold:P.muted,750);
+          txt(trade(p.score),x+cw-17,yy+39,27,color(p.score),800,'right',130);
+          txt(p.name,x+17,yy+43,22,P.text,740,'left',cw-175);
+          txt(num(p.governors)+' governors  ·  '+num(p.reports)+' reports',x+17,yy+72,15,P.muted,550);
+          txt('Snapshot: '+p.generated,x+17,yy+95,13,P.muted,520,'left',cw-34);
+          if(p.flags)txt(p.flags,x+cw-17,yy+72,12,P.gold,650,'right',Math.max(140,cw-340));
+        });
+        y=top+Math.ceil(group.pairs.length/2)*126+27;
+      }
+      c.strokeStyle=P.stroke;c.lineWidth=1;c.beginPath();c.moveTo(M,y);c.lineTo(W-M,y);c.stroke();
+      txt('Equal-weight mean of observed individual pair trades. Not a multi-march combat simulation.',M,y+23,15,P.muted,550,'left',W-2*M);
+      txt('Source: RoK Battles · '+model.mode,M,y+49,15,P.muted,550);
+      txt('Made by Vinc69cmAløT',W-M,y+49,15,P.gold,750,'right');
+      return canvas;
+    }
+    async function exportSetupPNG(){
+      if(setupExportBusy)return;
+      const model=setupPngModel();if(!model){toast('Select a complete valid march setup first.');return;}
+      const btn=$('setupPng'),label=btn.innerHTML;setupExportBusy=true;btn.disabled=true;btn.textContent='Creating PNG…';
+      try{
+        const canvas=drawSetupPNG(model);
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed')),'image/png'));
+        qualityDownload(blob,'RoK_Combat_Lab_March_Setup_'+MODE_FILE+'_'+new Date().toISOString().slice(0,10)+'.png');
+        canvas.width=0;canvas.height=0;toast('March setup PNG exported.');
+      }catch(e){console.error(e);toast('March setup PNG export failed: '+(e.message||e));}
+      finally{setupExportBusy=false;btn.innerHTML=label;renderSetup();}
+    }
+    $('setupPng').addEventListener('click',exportSetupPNG);
+
     $('setupCopy').addEventListener('click',async()=>{
       const sel=setupSelection(setupPairs());if(sel.issues.length||sel.pairs.length!==setupTotal()||!sel.pairs.length)return;
       const lines=['**RoK Combat Lab — March Setup**',MODE_LABEL,'',...SETUP_TYPES.filter(t=>setup.counts[t]).flatMap(t=>['**'+cfg[t].name+' ('+setup.counts[t]+')**',...sel.pairs.filter(p=>p.type===t).map(p=>pairName(p.id)+' — '+trade(p.score)+' · '+num(p.s.uniqueGovernors)+' governors'),'Avg. Trade: '+trade(sel.pairs.filter(p=>p.type===t).reduce((n,p)=>n+p.score,0)/setup.counts[t]),'']),'Average observed Trade: '+trade(sel.pairs.reduce((n,p)=>n+p.score,0)/sel.pairs.length),'Individual historical pair statistics; not a multi-march simulation.','Made by Vinc69cmAløT'];

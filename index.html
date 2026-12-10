@@ -86,7 +86,8 @@
     .trend-readability-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.trend-readability-controls label{font-size:11px;color:var(--muted);font-weight:650}.trend-readability-controls .trend-select{min-height:34px;padding:5px 9px;font-size:11px;max-width:230px}.trend-readability-controls .action{min-height:34px;padding:6px 9px;font-size:11px}.trend-readability-controls .action:disabled{cursor:default}.trend-interaction-hint{margin:0 0 11px;color:var(--muted);font-size:11px}.trend-plot{min-width:920px}.trend-plot [data-trend-series]{transition:opacity .15s}.trend-plot .trend-dim{opacity:.16}.trend-plot .trend-line.trend-focused{stroke-width:3.8}.trend-plot .trend-series-label{cursor:pointer}.trend-plot .trend-series-label rect{fill:#1e3046;stroke:#35475e;stroke-width:.7}.trend-plot .trend-series-label:hover rect,.trend-plot .trend-series-label.trend-focused rect,.trend-plot .trend-series-label:focus-visible rect{stroke:#f1bf6b;stroke-width:1.6;fill:#283e55}.trend-plot .trend-series-label:focus-visible{outline:none}.trend-key .trend-swatch-svg{flex:none;width:25px;height:10px}.trend-key.trend-key-focused{border-color:#e0bb80;background:#2c3949}@media(max-width:680px){.trend-readability-controls{width:100%;gap:5px}.trend-readability-controls .trend-select{max-width:100%;flex:1;min-width:120px}.trend-plot{min-width:920px}}
     .trend-plot [data-trend-point]{cursor:pointer}.trend-plot [data-trend-point].trend-point-hover{r:8;stroke:#ffffff;stroke-width:2.2;opacity:1}.trend-plot [data-trend-point][aria-pressed="true"]{r:8;stroke:#fff;stroke-width:2.5;opacity:1}.trend-plot.trend-point-near{cursor:pointer}.trend-plot .trend-line{pointer-events:none}
       .window-mode{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px;border:1px solid var(--stroke);border-radius:12px;background:#172333}.window-mode-label{font-size:12px;color:var(--muted);font-weight:700}.window-mode-buttons{display:flex;gap:6px;flex:0 1 420px}.window-mode-buttons button{flex:1;min-width:0;padding:11px 12px;border:1px solid #48536a;border-radius:8px;background:#101b29;color:#dce7f5;font-weight:750;cursor:pointer;white-space:nowrap}.window-mode-buttons button[aria-pressed="true"]{background:#d6a960;border-color:#ebc17d;color:#122031}.window-mode-buttons button:focus-visible{outline:2px solid #ebc17d;outline-offset:3px}@media(max-width:540px){.window-mode{gap:8px}.window-mode-buttons{flex-basis:100%}.window-mode-buttons button{padding:10px 5px;font-size:12px}}
-</style>
+    .rank-group{display:inline-grid;grid-template-columns:22px 33px;gap:4px;align-items:center;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}.chart-name .rank-group{margin-right:8px}.rank-value{color:#9fb0c9}.rank-change{font-size:11px;text-align:left}.rank-change.pos{color:var(--green)}.rank-change.neg{color:var(--red)}.rank-change.neutral{color:var(--muted2)}.ranknum{white-space:nowrap}
+  </style>
 </head>
 <body>
   <header class="topbar"><div class="shell topbar-inner">
@@ -106,7 +107,7 @@
       <div class="statusline"><div id="monitorStatus" class="status warn"><span class="s-dot"></span><span>Loading verified statistics from GitHub…</span></div><div class="timestamps" id="times">Workflow checked: — · Site generated: —</div></div>
       <div id="combatTradesView" data-layer-only="trades">
       <div class="kpi-row" aria-label="Statistics overview"><div class="kpi"><div class="kpi-label">Verified pairs</div><div class="kpi-value" id="kpiVerified">—</div><div class="kpi-sub" id="kpiVerifiedSub">Waiting for GitHub</div></div><div class="kpi"><div class="kpi-label">Best trade efficiency</div><div class="kpi-value green" id="kpiBest">—</div><div class="kpi-sub" id="kpiBestSub">Awaiting GitHub data</div></div><div class="kpi"><div class="kpi-label">Highest DPS</div><div class="kpi-value amber" id="kpiDps">—</div><div class="kpi-sub" id="kpiDpsSub">Awaiting GitHub data</div></div><div class="kpi"><div class="kpi-label">Largest report sample</div><div class="kpi-value" id="kpiReports">—</div><div class="kpi-sub" id="kpiReportsSub">Awaiting GitHub data</div></div></div>
-      <section class="section" id="chartSection"><div class="section-head"><h2>Trade Efficiency Ranking</h2><div class="section-sub" id="chartSub">All verified commander pairings · Highest to lowest</div></div><div class="chart-card"><div class="legend"><span class="positive">Positive (&gt;100%)</span><span class="negative">Negative (&lt;100%)</span></div><div id="chartRows"></div><div class="chart-axis" id="chartAxis"></div><div class="chart-foot">Dashed line = 100% break-even · Latest verified site snapshot</div></div></section>
+      <section class="section" id="chartSection"><div class="section-head"><h2>Trade Efficiency Ranking</h2><div class="section-sub" id="chartSub">All verified commander pairings · Highest to lowest</div></div><div class="chart-card"><div class="legend"><span class="positive">Positive (&gt;100%)</span><span class="negative">Negative (&lt;100%)</span></div><div id="chartRows"></div><div class="chart-axis" id="chartAxis"></div><div class="chart-foot">Dashed line = 100% break-even · Rank: ↑ gained · ↓ lost · — unchanged · N/A unavailable</div></div></section>
       <section class="section" id="tradeTrendSection" aria-label="Trade Efficiency history for the selected 7, 14 or 30 days">
         <div class="section-head">
           <h2 id="trendHeading">Trade Efficiency — Last 7 Days</h2>
@@ -130,7 +131,7 @@
           <p class="trend-foot" id="trendFoot">7-day rolling window · 7-day Open Field snapshots. Each point comes from RoK Battles site generations recorded in GitHub.</p>
         </div>
       </section>
-            <section class="section"><div class="section-head"><h2>Trade Ranking &amp; Battle Reports</h2><div class="section-sub" id="rankingSub">Trade = KP gained ÷ KP lost × 100</div></div><div class="table-box"><table class="data-table" id="rankingTable"><thead><tr><th>Rank</th><th>Commander Pairing</th><th class="num">Trade %</th><th class="num">Δ pp</th><th class="num">Reports</th></tr></thead><tbody id="rankingRows"></tbody></table></div><p class="table-note">Δ pp compares distinct verified 7-day Open Field snapshots only. N/A means no earlier valid distinct snapshot.</p></section>
+            <section class="section"><div class="section-head"><h2>Trade Ranking &amp; Battle Reports</h2><div class="section-sub" id="rankingSub">Trade = KP gained ÷ KP lost × 100</div></div><div class="table-box"><table class="data-table" id="rankingTable"><thead><tr><th>Rank / Δ</th><th>Commander Pairing</th><th class="num">Trade %</th><th class="num">Δ pp</th><th class="num">Reports</th></tr></thead><tbody id="rankingRows"></tbody></table></div><p class="table-note">Rank changes compare the previous distinct verified site generation with the same pairing roster; ↑ gained, ↓ lost, — unchanged. N/A = no comparable ranking. Δ pp measures Trade % changes, not rank changes.</p></section>
       <section class="section"><div class="section-head"><h2>Detailed Combat Statistics</h2><div class="section-sub">Same rank order · KP = Kill Points</div></div><div class="table-box"><table class="data-table" id="metricsTable"><thead><tr><th>Commander Pairing</th><th class="num">KP Gained</th><th class="num">KP Lost</th><th class="num">DPS</th><th class="num">SPS</th><th class="num">TPS</th></tr></thead><tbody id="metricRows"></tbody></table></div><p class="table-note">KP presented in billions (B) or millions (M); hover to see exact values. DPS / SPS / TPS sourced from the verified monitor, not estimated.</p></section>
       <section class="section"><div class="section-head"><h2>Key Findings</h2><div class="section-sub">Directional insights &amp; sample quality</div></div><div class="insights" id="findings"></div><div class="sourcebox"><div id="sourceStatus">Source / monitor status</div><div class="source-links" id="sourceLinks"></div></div></section>
       </div>
@@ -241,7 +242,32 @@
       const options=(state.data[type].history||[]).filter(h=>Number(h.primary)===latest.primary&&Number(h.secondary)===latest.secondary&&validRecord(id,h)&&Number(h.generatedAtMs)<Number(latest.generatedAtMs));
       options.sort((a,b)=>Number(b.generatedAtMs)-Number(a.generatedAtMs));return options[0]||null;
     }
-    function rows(type){const d=state.data[type];return cfg[type].ids.map(id=>{const s=d.snapshots[id];if(!validRecord(id,s))return{id,s:null,delta:null};const prev=previous(type,id,s);return{id,s,delta:prev?Number(s.tradePercent)-Number(prev.tradePercent):null};}).sort((a,b)=>{if(!a.s&&!b.s)return 0;if(!a.s)return 1;if(!b.s)return -1;return Number(b.s.tradePercent)-Number(a.s.tradePercent);});}
+    function rankRecords(list){
+  const sorted=list.filter(x=>x.s).slice().sort((a,b)=>Number(b.s.tradePercent)-Number(a.s.tradePercent)||a.id.localeCompare(b.id));
+  const result=new Map();let rank=0,previousValue=null;
+  sorted.forEach((x,i)=>{const value=Number(x.s.tradePercent);if(i===0||value!==previousValue)rank=i+1;result.set(x.id,rank);previousValue=value;});
+  return result;
+}
+    function applyRankingChanges(list,history){
+  const current=rankRecords(list),valid=list.filter(x=>x.s);
+  const times=new Set(valid.map(x=>Number(x.s.generatedAtMs)));
+  const currentTime=times.size===1?[...times][0]:null;
+  let previousTime=null,prior=new Map();
+  if(currentTime!==null&&currentTime>0){
+    for(const h of history){const t=Number(h.generatedAtMs);if(t>0&&t<currentTime&&(previousTime===null||t>previousTime))previousTime=t;}
+    if(previousTime!==null){
+      const records=new Map();
+      for(const h of history)if(Number(h.generatedAtMs)===previousTime)records.set(`${h.primary}-${h.secondary}`,h);
+      if(records.size===current.size&&[...current.keys()].every(id=>records.has(id)))prior=rankRecords([...records].map(([id,s])=>({id,s})));
+    }
+  }
+  return list.map(x=>{const rank=current.get(x.id)??null,previousRank=prior.get(x.id)??null;return {...x,rank,previousRank,rankChange:rank!==null&&previousRank!==null?previousRank-rank:null,rankBaseline:previousRank!==null?previousTime:null};});
+}
+    function rankLabel(x){return x.rank===null?'—':String(x.rank).padStart(2,'0');}
+    function rankDeltaText(x){return x.rankChange===null?'N/A':x.rankChange>0?'↑'+x.rankChange:x.rankChange<0?'↓'+Math.abs(x.rankChange):'—';}
+    function rankDeltaClass(x){return x.rankChange>0?'pos':x.rankChange<0?'neg':'neutral';}
+    function rankHTML(x){const title=x.rankChange===null?'No comparable earlier full ranking':`Previous rank: ${x.previousRank} · ${simpleDate(x.rankBaseline)} · ${x.rankChange===0?'Unchanged':Math.abs(x.rankChange)+' place(s) '+(x.rankChange>0?'up':'down')}`;return `<span class="rank-group"><span class="rank-value">${rankLabel(x)}</span><span class="rank-change ${rankDeltaClass(x)}" title="${esc(title)}" aria-label="${esc(title)}">${rankDeltaText(x)}</span></span>`;}
+    function rows(type){const d=state.data[type];const list=cfg[type].ids.map(id=>{const s=d.snapshots[id];if(!validRecord(id,s))return{id,s:null,delta:null};const prev=previous(type,id,s);return{id,s,delta:prev?Number(s.tradePercent)-Number(prev.tradePercent):null};}).sort((a,b)=>{if(!a.s&&!b.s)return 0;if(!a.s)return 1;if(!b.s)return -1;return Number(b.s.tradePercent)-Number(a.s.tradePercent)||a.id.localeCompare(b.id);});return applyRankingChanges(list,d.history||[]);}
     function selected(){return rows(state.active).filter(x=>pairName(x.id).toLowerCase().includes(state.query));}
     function simpleDate(value){if(!value)return 'Unknown';const d=new Date(value);if(isNaN(d.getTime()))return String(value);return new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d)+' UTC';}
     function generation(type){let list=rows(type).filter(r=>r.s);let times=[...new Set(list.map(x=>x.s.generatedAtUTC).filter(Boolean))];return times.length===1?times[0]:times.length?`${times.length} site-generation timestamps`:'N/A';}
@@ -253,10 +279,10 @@
     function kpis(r){const valid=r.filter(x=>x.s), best=valid[0],dps=valid.reduce((a,b)=>!a||b.s.dps>a.s.dps?b:a,null),size=valid.reduce((a,b)=>!a||b.s.battles>a.s.battles?b:a,null);$('kpiVerified').textContent=`${valid.length?valid.length:state.sync[state.active]==='github'?0:'—'}/${cfg[state.active].ids.length}`;$('kpiVerifiedSub').textContent=state.sync[state.active]==='loading'?'Loading from GitHub…':state.sync[state.active]==='error'?(valid.length?'GitHub unavailable · retained snapshots':'GitHub unavailable'):`${state.data[state.active].lastRunSuccessCount??'?'} monitor checks in GitHub`; $('kpiBest').textContent=best?trade(best.s.tradePercent):'N/A';$('kpiBestSub').textContent=best?pairName(best.id):'Unavailable';$('kpiDps').textContent=dps?three(dps.s.dps):'N/A';$('kpiDpsSub').textContent=dps?pairName(dps.id):'Unavailable';$('kpiReports').textContent=size?num(size.s.battles):'N/A';$('kpiReportsSub').textContent=size?pairName(size.id):'Unavailable';}
     function renderChart(r){if(!r.length){$('chartRows').innerHTML='<div class="empty">No commander pairings match your search.</div>';$('chartAxis').innerHTML='';return;}
       const max=TRADE_AXIS_MAX;
-      $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name"><span class="rank">${String(i+1).padStart(2,'0')}</span>${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
+      $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name">${rankHTML(x)}${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
       const at=(100/max*100).toFixed(3);$('chartAxis').innerHTML=`<div></div><div class="axis-track"><span style="left:0">0%</span><span style="left:${at}%">100%</span><span>${max}%</span></div><div></div>`;
     }
-    function renderTables(r){$('rankingRows').innerHTML=r.map((x,i)=>`<tr><td class="ranknum">${String(i+1).padStart(2,'0')}</td><td class="pair-link">${link(x.id)}${pairDataStatus(state.active,x)}</td><td class="num trade ${cls(x.s?.tradePercent)}">${trade(x.s?.tradePercent)}</td><td class="num ${deltaCls(x.delta)}">${deltaText(x.delta)}</td><td class="num">${x.s?num(x.s.battles):'N/A'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No matching pairings.</td></tr>';
+    function renderTables(r){$('rankingRows').innerHTML=r.map((x,i)=>`<tr><td class="ranknum">${rankHTML(x)}</td><td class="pair-link">${link(x.id)}${pairDataStatus(state.active,x)}</td><td class="num trade ${cls(x.s?.tradePercent)}">${trade(x.s?.tradePercent)}</td><td class="num ${deltaCls(x.delta)}">${deltaText(x.delta)}</td><td class="num">${x.s?num(x.s.battles):'N/A'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No matching pairings.</td></tr>';
       $('metricRows').innerHTML=r.map(x=>{const s=x.s;return `<tr><td class="pair-link">${link(x.id)}${pairDataStatus(state.active,x)}</td><td class="num" title="${s?num(s.killPointsGained):'N/A'}">${s?kp(s.killPointsGained):'N/A'}</td><td class="num" title="${s?num(s.killPointsLost):'N/A'}">${s?kp(s.killPointsLost):'N/A'}</td><td class="num">${s?three(s.dps):'N/A'}</td><td class="num">${s?three(s.sps):'N/A'}</td><td class="num">${s?three(s.tps):'N/A'}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No matching pairings.</td></tr>';
       $('rankingSub').textContent=`${r.length} pairings shown · Trade = KP gained ÷ KP lost × 100`;$('chartSub').textContent=`${r.length} pairings · Ranked by verified Trade %`;
     }
@@ -953,8 +979,8 @@
       });
       return syncPromise;
     }
-    function exportCSV(){const r=selected(),title=cfg[state.active].name;const header=['Rank','Commander Pairing','Primary ID','Secondary ID','Scenario','Trade %','Delta pp','Battle reports','Unique governors','KP gained','KP lost','DPS','SPS','TPS','HPS','Site generated UTC','Monitor checked UTC','Pairing URL'];const records=r.map((x,i)=>{const s=x.s||{},[p,q]=x.id.split('-');return[i+1,pairName(x.id),p,q,EXPORT_SCENARIO,s.tradePercent??'',x.delta??'',s.battles??'',s.uniqueGovernors??'',s.killPointsGained??'',s.killPointsLost??'',s.dps??'',s.sps??'',s.tps??'',s.hps??'',s.generatedAtUTC??'',s.checkedAtUTC??'',pairURL(x.id)];});const csv=[header,...records].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`RoK_${title}_${MODE_FILE}_Trades.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${r.length} ${title.toLowerCase()} pairings exported as CSV.`);}
-    async function discord(){const r=selected(),name=cfg[state.active].name,q=state.data[state.active];const valid=r.filter(x=>x.s),byDps=[...valid].sort((a,b)=>b.s.dps-a.s.dps).slice(0,3);const lines=[`**RoK Combat Lab — ${name} Trade Report**`,`**${MODE_LABEL}** · ${valid.length}/${r.length} pairings`,`Site: ${generation(state.active)} · Checked: ${simpleDate(q.lastCheckedAtUTC)}`,'',...r.map((x,i)=>`${i+1}. **${pairName(x.id)}** — ${trade(x.s?.tradePercent)} | ${x.s?num(x.s.battles):'N/A'} reports | Δ ${deltaText(x.delta)==='N/A'?'N/A':deltaText(x.delta)+'pp'}`),'',`**Top DPS / Combat Statistics**`,...byDps.map(x=>`${pairName(x.id)}: DPS ${three(x.s.dps)} · SPS ${three(x.s.sps)} · TPS ${three(x.s.tps)} · KP ${kp(x.s.killPointsGained)}/${kp(x.s.killPointsLost)}`),'',`Source: https://rokbattles.com/combat-lab`,`Made by Vinc69cmAløT`];const text=lines.join('\n');try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else throw Error('Clipboard API unavailable');toast(`${name} report copied for Discord.`);}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();toast(copied?'Discord report copied.':'Clipboard blocked by the browser. Use CSV export instead.');}}
+    function exportCSV(){const r=selected(),title=cfg[state.active].name;const header=['Rank','Previous rank','Rank change','Rank comparison UTC','Commander Pairing','Primary ID','Secondary ID','Scenario','Trade %','Delta pp','Battle reports','Unique governors','KP gained','KP lost','DPS','SPS','TPS','HPS','Site generated UTC','Monitor checked UTC','Pairing URL'];const records=r.map((x,i)=>{const s=x.s||{},[p,q]=x.id.split('-');return[x.rank??'',x.previousRank??'',x.rankChange??'',x.rankBaseline===null?'':new Date(x.rankBaseline).toISOString(),pairName(x.id),p,q,EXPORT_SCENARIO,s.tradePercent??'',x.delta??'',s.battles??'',s.uniqueGovernors??'',s.killPointsGained??'',s.killPointsLost??'',s.dps??'',s.sps??'',s.tps??'',s.hps??'',s.generatedAtUTC??'',s.checkedAtUTC??'',pairURL(x.id)];});const csv=[header,...records].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`RoK_${title}_${MODE_FILE}_Trades.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`${r.length} ${title.toLowerCase()} pairings exported as CSV.`);}
+    async function discord(){const r=selected(),name=cfg[state.active].name,q=state.data[state.active];const valid=r.filter(x=>x.s),byDps=[...valid].sort((a,b)=>b.s.dps-a.s.dps).slice(0,3);const lines=[`**RoK Combat Lab — ${name} Trade Report**`,`**${MODE_LABEL}** · ${valid.length}/${r.length} pairings`,`Site: ${generation(state.active)} · Checked: ${simpleDate(q.lastCheckedAtUTC)}`,'',...r.map((x,i)=>`**#${x.rank??"N/A"} (${rankDeltaText(x)})** · **${pairName(x.id)}** — ${trade(x.s?.tradePercent)} | ${x.s?num(x.s.battles):'N/A'} reports | Δ ${deltaText(x.delta)==='N/A'?'N/A':deltaText(x.delta)+'pp'}`),'',`**Top DPS / Combat Statistics**`,...byDps.map(x=>`${pairName(x.id)}: DPS ${three(x.s.dps)} · SPS ${three(x.s.sps)} · TPS ${three(x.s.tps)} · KP ${kp(x.s.killPointsGained)}/${kp(x.s.killPointsLost)}`),'',`Source: https://rokbattles.com/combat-lab`,`Made by Vinc69cmAløT`];const text=lines.join('\n');try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else throw Error('Clipboard API unavailable');toast(`${name} report copied for Discord.`);}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const copied=document.execCommand('copy');ta.remove();toast(copied?'Discord report copied.':'Clipboard blocked by the browser. Use CSV export instead.');}}
     document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{state.active=btn.dataset.tab;state.query='';$('search').value='';render();}));
     $('search').addEventListener('input',e=>{state.query=e.target.value.trim().toLowerCase();render();});
     function toggleTrendPair(id){
@@ -1112,8 +1138,8 @@
       items.forEach((r,i)=>{
         const cy=CHART_FROM+(i+.5)*barRowH,v=r.s?.tradePercent;
         if(i%2===1)box(LEFT+12,cy-barRowH/2,COL-24,barRowH,0,'#ffffff05',null);
-        txt(String(i+1).padStart(2,'0'),LEFT+20,cy,12,P.muted,660);
-        txt(pairName(r.id),LEFT+56,cy,15,P.text,620,'left',396);
+        txt(rankLabel(r),LEFT+20,cy,12,P.muted,660);txt(rankDeltaText(r),LEFT+44,cy,12,r.rankChange>0?P.green:r.rankChange<0?P.red:P.muted,750);
+        txt(pairName(r.id),LEFT+85,cy,15,P.text,620,'left',370);
         if(isLowSample(r.s))lowDot(LEFT+466,cy);
         box(trackX,cy-7,trackW,14,3,P.track,null);
         if(r.s){const color=v>100?P.green:v<100?P.red:'#a2acb8';
@@ -1126,7 +1152,7 @@
       txt('0%',trackX,axisY,12,P.muted,550);
       txt('100%',trackX+trackW/2,axisY,12,P.muted,550,'center');
       txt('200%',trackX+trackW,axisY,12,P.muted,550,'right');
-      txt('Dashed line = 100% break-even',LEFT+22,TOP_Y+TOP_H-14,11,P.muted,530);
+      txt('Dashed line = 100% break-even · Rank: ↑ gained / ↓ lost / — unchanged / N/A unavailable',LEFT+22,TOP_Y+TOP_H-14,11,P.muted,530);
       // RIGHT: actual selected historic observations, never generated/synthetic days.
       const model=historyView(type),series=model.series.filter(s=>s.points.length),metric=model.metric;
       heading('Trade Efficiency — Last '+state.trendDays+' Days',RIGHT,TOP_T,series.length+' selected · '+(metric==='trade'?'Trade %':'Change Δ pp'));
@@ -1185,13 +1211,13 @@
       heading('Trade Ranking & Battle Reports',LEFT,TABLE_TITLE,'Δ pp vs earlier distinct '+MODE_SHORT+' snapshot');
       box(LEFT,TABLE_Y,COL,TABLE_H,14,P.panel);
       box(LEFT,TABLE_Y,COL,HEADER_H,11,'#1c2c41',null);
-      const rx=[LEFT+23,LEFT+73,LEFT+COL-403,LEFT+COL-237,LEFT+COL-20];
-      ['#','Commander Pairing','Trade %','Δ pp','Reports'].forEach((label,i)=>txt(label,rx[i],TABLE_Y+20,14,P.sub,790,i<2?'left':'right'));
+      const rx=[LEFT+23,LEFT+105,LEFT+COL-403,LEFT+COL-237,LEFT+COL-20];
+      ['# / Δ','Commander Pairing','Trade %','Δ pp','Reports'].forEach((label,i)=>txt(label,rx[i],TABLE_Y+20,14,P.sub,790,i<2?'left':'right'));
       items.forEach((r,i)=>{
         const yy=DATA_FROM+(i+.5)*rowH,v=r.s?.tradePercent;
         if(i%2)box(LEFT+8,DATA_FROM+i*rowH,COL-16,rowH,0,'#ffffff07',null);
-        txt(String(i+1).padStart(2,'0'),rx[0],yy,13,P.muted,670);
-        txt(pairName(r.id),rx[1],yy,15,P.text,600,'left',625);
+        txt(rankLabel(r),rx[0],yy,13,P.muted,670);txt(rankDeltaText(r),rx[0]+28,yy,13,r.rankChange>0?P.green:r.rankChange<0?P.red:P.muted,750);
+        txt(pairName(r.id),rx[1],yy,15,P.text,600,'left',590);
         if(isLowSample(r.s))lowDot(LEFT+COL-491,yy);
         txt(r.s?trade(v):'N/A',rx[2],yy,15,!r.s?P.muted:v>100?P.green:v<100?P.red:P.text,710,'right',140);
         txt(deltaText(r.delta),rx[3],yy,14,r.delta===null?P.muted:r.delta>0?P.green:r.delta<0?P.red:P.sub,700,'right',145);
@@ -1307,13 +1333,13 @@
           t('●',x+463,y+32,17,P.gold,800);
           t('Low sample (<250 governors)',x+481,y+32,13,P.gold,700);
         }
-        const ranksX=x+25,namesX=x+61,trackX=x+428,trackW=560,rateX=x+w-22;
+        const ranksX=x+25,namesX=x+91,trackX=x+458,trackW=530,rateX=x+w-22;
         const max=TRADE_AXIS_MAX;
         if(!items.length)t('No commander pairings match this search.',x+34,y+88,15,P.muted,520);
         items.forEach((item,i)=>{
           const cy=y+74+i*rowH;
           if(i>0)line(x+22,cy-18,x+w-22,cy-18,'#34425881');
-          t(String(i+1).padStart(2,'0'),ranksX,cy,12,P.muted2,680);
+          t(rankLabel(item),ranksX,cy,12,P.muted2,680);t(rankDeltaText(item),ranksX+27,cy,12,item.rankChange>0?P.green:item.rankChange<0?P.red:P.muted2,750);
           const nameLabel=pairName(item.id);
           t(nameLabel,namesX,cy,14,P.white,600);
           if(isLowSample(item.s)){
@@ -1336,7 +1362,7 @@
         t('0%',trackX,axisY,11,P.muted2,650);
         t('100%',trackX+trackW*100/max,axisY,11,P.muted2,650,'center');
         t(`${max}%`,trackX+trackW,axisY,11,P.muted2,650,'right');
-        t('Dashed line = 100% break-even · Latest verified site snapshot',x+24,y+panelH-20,12,P.muted2);
+        t('Dashed line = 100% break-even · Rank: ↑ gained / ↓ lost / — unchanged / N/A unavailable',x+24,y+panelH-20,12,P.muted2);
         return y+panelH+48;
       }
       function drawTradeTrend(y){
@@ -1400,16 +1426,16 @@
       }
       function drawRanking(y){
         y=sectionHead('Trade Ranking & Battle Reports',y,'Trade = KP gained / KP lost × 100');
-        const headerH=42,rowH=37,widths=[70,588,155,145,190];
+        const headerH=42,rowH=37,widths=[105,553,155,145,190];
         const h=headerH+Math.max(1,items.length)*rowH;
         rect(margin,y,contentW,h,12,'#121d2c',P.stroke);
         rect(margin,y,contentW,headerH,8,'#1b293b');
-        const xs=tableTitleCells(y,['Rank','Commander Pairing','Trade %','Δ pp','Reports'],widths,headerH,[0,1]);
+        const xs=tableTitleCells(y,['Rank / Δ','Commander Pairing','Trade %','Δ pp','Reports'],widths,headerH,[0,1]);
         if(items.length===0)t('No matching pairings.',margin+22,y+headerH+rowH/2,14,P.muted);
         items.forEach((r,i)=>{
           const cy=y+headerH+i*rowH+rowH/2;
           if(i>0)line(margin+12,cy-rowH/2,margin+contentW-12,cy-rowH/2);
-          t(String(i+1).padStart(2,'0'),xs[0]+17,cy,13,P.muted,720);
+          t(rankLabel(r),xs[0]+17,cy,13,P.muted,720);t(rankDeltaText(r),xs[0]+43,cy,13,r.rankChange>0?P.green:r.rankChange<0?P.red:P.muted,750);
           const nameLabel=pairName(r.id);
           t(nameLabel,xs[1]+17,cy,13,P.white,600);
           if(isLowSample(r.s)){

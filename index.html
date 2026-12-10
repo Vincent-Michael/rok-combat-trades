@@ -155,7 +155,7 @@
           <div class="setup-count"><label for="setupCountInf">🛡 Infantry</label><select class="setup-select" data-setup-count="inf" id="setupCountInf" aria-label="Infantry marches"></select></div>
           <div class="setup-count"><label for="setupCountCav">♞ Cavalry</label><select class="setup-select" data-setup-count="cav" id="setupCountCav" aria-label="Cavalry marches"></select></div>
           <div class="setup-count"><label for="setupCountArch">🏹 Archer</label><select class="setup-select" data-setup-count="arch" id="setupCountArch" aria-label="Archer marches"></select></div>
-        </div><div class="setup-options"><label><input id="setupLargeSample" type="checkbox"> At least 250 unique governors</label><label><input id="setupFresh" type="checkbox"> Fresh data only</label></div>
+        </div><div class="setup-options"><label><input id="setupLargeSample" type="checkbox"> At least 250 unique governors</label></div>
         <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear">Clear marches</button><button type="button" class="action" id="setupUnlock">Unlock all</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
         <div class="setup-status" id="setupStatus" role="status" aria-live="polite"></div>
         <div class="setup-kpis" aria-label="Setup statistics"><div class="setup-stat"><p class="setup-caption">Selected marches</p><strong id="setupFilled">0 / 6</strong></div><div class="setup-stat"><p class="setup-caption">Avg. trade</p><strong id="setupAvg">—</strong></div><div class="setup-stat"><p class="setup-caption">Weakest trade</p><strong id="setupWeak">—</strong></div></div>
@@ -906,13 +906,13 @@
 
     const SETUP_TYPES=['inf','cav','arch'],SETUP_MAX=7,SETUP_KEY='rokCombatSetup.v1';
     const setupIcons={inf:'🛡',cav:'♞',arch:'🏹'};
-    function setupDefault(){return {counts:{inf:2,cav:2,arch:2},slots:{inf:[],cav:[],arch:[]},large:false,fresh:false};}
+    function setupDefault(){return {counts:{inf:2,cav:2,arch:2},slots:{inf:[],cav:[],arch:[]},large:false};}
     function readSetup(){
       const base=setupDefault();
       try{
         const saved=JSON.parse(localStorage.getItem(SETUP_KEY)||'null');
         if(saved&&SETUP_TYPES.every(t=>Number.isInteger(saved.counts?.[t])&&saved.counts[t]>=0&&saved.counts[t]<=SETUP_MAX)&&SETUP_TYPES.reduce((n,t)=>n+saved.counts[t],0)<=SETUP_MAX){
-          base.counts=saved.counts;base.large=Boolean(saved.large);base.fresh=Boolean(saved.fresh);
+          base.counts=saved.counts;base.large=Boolean(saved.large);
           for(const t of SETUP_TYPES)if(Array.isArray(saved.slots?.[t]))base.slots[t]=saved.slots[t].slice(0,base.counts[t]).map(x=>({id:typeof x?.id==='string'&&/^\d+-\d+$/.test(x.id)?x.id:'',locked:Boolean(x?.id&&x.locked)}));
         }
       }catch(e){}
@@ -927,7 +927,7 @@
     function setupPairs(){
       return Object.fromEntries(SETUP_TYPES.map(t=>[t,Object.entries(state.data[t].snapshots||{}).filter(([id,s])=>validRecord(id,s)&&id.split('-')[0]!==id.split('-')[1]).map(([id,s])=>({id,type:t,ids:id.split('-'),score:Number(s.tradePercent),s})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))]));
     }
-    function setupEligible(p){return (!setup.large||(hasNumber(p.s.uniqueGovernors)&&Number(p.s.uniqueGovernors)>=LOW_SAMPLE_GOVERNORS))&&(!setup.fresh||(state.sync[p.type]==='github'&&snapshotFreshness(p.s)==='fresh'&&!state.data[p.type].lastErrors?.[p.id]));}
+    function setupEligible(p){return (!setup.large||(hasNumber(p.s.uniqueGovernors)&&Number(p.s.uniqueGovernors)>=LOW_SAMPLE_GOVERNORS));}
     // Exact constrained search. Branch-and-bound uses a conflict-free optimistic upper bound.
     function solveMarchSetup(pools,counts,locked){
       const types=['inf','cav','arch'],used=new Set(),fixed=[],remaining={...counts};
@@ -986,7 +986,7 @@
         const t=el.dataset.setupCount,limit=SETUP_MAX-total+setup.counts[t];
         el.innerHTML=Array.from({length:limit+1},(_,i)=>'<option value="'+i+'"'+(i===setup.counts[t]?' selected':'')+'>'+i+'</option>').join('');
       }
-      $('setupLargeSample').checked=setup.large;$('setupFresh').checked=setup.fresh;
+      $('setupLargeSample').checked=setup.large;
       const score=pairs.length&&valid?pairs.reduce((n,p)=>n+p.score,0)/pairs.length:null,weak=pairs.length&&valid?Math.min(...pairs.map(p=>p.score)):null;
       $('setupFilled').textContent=pairs.length+' / '+total;
       for(const [id,value] of [['setupAvg',score],['setupWeak',weak]]){$(id).textContent=value===null?'—':trade(value);$(id).className=value===null?'':cls(value);}
@@ -1034,7 +1034,7 @@
       saveSetup();setupSetMessage('Optimized '+result.pairs.length+' marches · Highest average observed Trade % for the selected constraints.','good');renderSetup();
     }
     for(const el of document.querySelectorAll('[data-setup-count]'))el.addEventListener('change',()=>{const t=el.dataset.setupCount,n=Number(el.value);if(Number.isInteger(n)&&n>=0&&setupTotal()-setup.counts[t]+n<=SETUP_MAX){setup.counts[t]=n;resizeSetup();saveSetup();setupSetMessage();}renderSetup();});
-    for(const [id,key] of [['setupLargeSample','large'],['setupFresh','fresh']])$(id).addEventListener('change',()=>{setup[key]=$(id).checked;saveSetup();setupSetMessage();renderSetup();});
+    for(const [id,key] of [['setupLargeSample','large']])$(id).addEventListener('change',()=>{setup[key]=$(id).checked;saveSetup();setupSetMessage();renderSetup();});
     $('setupMarches').addEventListener('change',e=>{
       const el=e.target;
       if(el.matches('[data-setup-pair]')){const [t,i]=el.dataset.setupPair.split(':');setup.slots[t][i]={id:el.value,locked:Boolean(el.value)};}

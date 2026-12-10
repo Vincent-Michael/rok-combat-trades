@@ -1004,13 +1004,15 @@
         group.forEach((slot,i)=>{
           const current=pools[t].find(p=>p.id===slot.id);
           const other=new Set(SETUP_TYPES.flatMap(k=>setup.slots[k].filter((x,j)=>!(k===t&&j===i)&&x.id).flatMap(x=>x.id.split('-'))));
-          let opts='<option value="">Select commander pairing…</option>';
+          let available=0;let opts='<option value="">Select commander pairing…</option>';
           if(slot.id&&!current)opts+='<option value="'+esc(slot.id)+'" selected>'+esc(pairName(slot.id))+' · No data</option>';
           for(const p of pools[t]){
             const selected=p.id===slot.id,conflict=p.ids.some(id=>other.has(id)),eligible=setupEligible(p);
-            opts+='<option value="'+esc(p.id)+'"'+(selected?' selected':'')+(!selected&&(conflict||!eligible)?' disabled':'')+'>'+esc(pairName(p.id))+' · '+trade(p.score)+(conflict?' · In use':!eligible?' · Filtered':'')+'</option>';
+            if(!selected&&(conflict||!eligible))continue;
+            if(!conflict&&eligible)available++;
+            opts+='<option value="'+esc(p.id)+'"'+(selected?' selected':'')+'>'+esc(pairName(p.id))+' · '+trade(p.score)+(conflict?' · In use':!eligible?' · Filtered':'')+'</option>';
           }
-          let detail='<span>No pairing selected</span>';
+          let detail=available?'<span>'+available+' eligible pairing(s)</span>':'<span class="setup-bad">No eligible pairings available. Change other marches or filters.</span>';
           if(current){
             const flags=[isLowSample(current.s)?'Low sample':'',snapshotFreshness(current.s)!=='fresh'?snapshotFreshness(current.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[current.id]?'Update failed':''].filter(Boolean);
             detail='<span class="setup-trade '+cls(current.score)+'">'+trade(current.score)+'</span><span>'+num(current.s.uniqueGovernors)+' governors · '+num(current.s.battles)+' reports</span><a href="'+pairURL(current.id)+'" target="_blank" rel="noopener noreferrer">Combat Lab ↗</a>';

@@ -173,7 +173,7 @@
   <script>
   (()=>{'use strict';
     // Only commander names and pairing IDs are bundled. All combat statistics come from GitHub.
-    const commanderNames={"595":"Sun Tzu","621":"Yi Do","545":"Bai Qi","596":"Ivar","185":"Liu Che","620":"William Marshal","619":"Ivan IV","575":"Achilles","540":"Arthur Pendragon","579":"Gang Gamchan","576":"Hector","616":"Vercingetorix","509":"Qin Shi Huang","6":"Yi Seong-Gye","179":"Zhuge Liang","611":"Alp Arslan","187":"Hermann","459":"Philip II","194":"William Wallace","103":"Attila","186":"Ashurbanipal","10":"Charles Martel"};
+    const commanderNames={"6":"Yi Seong-Gye","10":"Charles Martel","103":"Attila","179":"Zhuge Liang","185":"Liu Che","186":"Ashurbanipal","187":"Hermann","194":"William Wallace","459":"Philip II","509":"Qin Shi Huang","540":"Arthur Pendragon","545":"Bai Qi","575":"Achilles","576":"Hector","579":"Gang Gamchan","595":"Sun Tzu","596":"Ivar","611":"Alp Arslan","616":"Vercingetorix","619":"Ivan IV","620":"William Marshal","621":"Yi Do","623":"Julius Caesar Prime","624":"Cleopatra VII Prime"};
     const repo='Vincent-Michael/rok-combat-trades-fix';
     const modeParams=new URLSearchParams(location.search);
     const MODE_DAYS=['30','1m'].includes(modeParams.get('mode'))?30:7;
@@ -192,9 +192,9 @@
     const HISTORY_COLORS=['#f1bf6b','#72adff','#4adea2','#d99cff','#ff9680','#63d6d9','#c5d374','#f4b4dd','#b0adff','#ed9c5f','#83b9dd','#ffa6b9','#89c3a5','#ffc476'];
     const LOW_SAMPLE_GOVERNORS=250; // Same cutoff for the webpage and PNG exports
     const cfg={
-      inf:{name:'Infantry',ids:['10-621','621-545','621-596','621-185','595-621','595-596','545-185','595-545','545-621','595-185','595-616','545-616','545-596','595-194'],file:'data/trades_inf.json',report:'REPORT_INF.md'},
-      cav:{name:'Cavalry',ids:['619-620','619-575','540-619','540-575','540-579','540-576','575-579','575-616','575-620','620-575','620-619','103-575','619-616','540-616'],file:'data/trades_cav.json',report:'REPORT_CAV.md'},
-      arch:{name:'Archer',ids:['509-6','509-179','611-179','611-6','611-187','187-179','187-611','179-187','179-459','187-186'],file:'data/trades_archer.json',report:'REPORT_ARCHER.md'}
+      inf:{name:'Infantry',ids:['10-621','621-545','621-596','621-185','595-621','595-596','545-185','595-545','545-621','595-185','595-616','545-616','545-596','595-194','595-623','621-623'],file:'data/trades_inf.json',report:'REPORT_INF.md'},
+      cav:{name:'Cavalry',ids:['619-620','619-575','540-619','540-575','540-579','540-576','575-579','575-616','575-620','620-575','620-619','103-575','619-616','540-616','575-623','619-623','540-623'],file:'data/trades_cav.json',report:'REPORT_CAV.md'},
+      arch:{name:'Archer',ids:['509-6','509-179','611-179','611-6','611-187','187-179','187-611','179-187','179-459','187-186','624-611','611-624','624-623','624-179','624-6'],file:'data/trades_archer.json',report:'REPORT_ARCHER.md'}
     };
     if(MODE_DAYS===30)for(const t of Object.keys(cfg)){
       cfg[t].file=cfg[t].file.replace('.json','_30d.json');

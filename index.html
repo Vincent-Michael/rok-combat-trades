@@ -103,6 +103,7 @@
     .sample-badge:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
     .sample-high{color:#7ee6ad;background:#14372b}.sample-medium{color:#f2cb82;background:#3a3021}.sample-low{color:#ff9e98;background:#40272b}.sample-unknown{color:#aab8ca;background:#253142}
     .sample-quality-note{color:#aebdd0;font-size:12px;line-height:1.6;margin:11px 0 0}
+    .chart-name .sample-badge{margin-left:7px;vertical-align:middle;padding:2px 6px;font-size:10px;gap:4px}.chart-name .sample-badge:before{width:5px;height:5px}.chart-sample-legend{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:8px;color:#aebdd0;font-size:11px}.chart-sample-legend .sample-badge{padding:2px 6px;font-size:10px}
     #rankingTable{min-width:850px}
     @media(max-width:600px){.sample-quality-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sample-quality-card{padding:10px}.sample-quality-card strong{font-size:23px}}
   </style>
@@ -127,7 +128,7 @@
       <div id="combatTradesView" data-layer-only="trades">
       <div class="kpi-row" aria-label="Statistics overview"><div class="kpi"><div class="kpi-label">Verified pairs</div><div class="kpi-value" id="kpiVerified">—</div><div class="kpi-sub" id="kpiVerifiedSub">Waiting for GitHub</div></div><div class="kpi"><div class="kpi-label">Best trade efficiency</div><div class="kpi-value green" id="kpiBest">—</div><div class="kpi-sub" id="kpiBestSub">Awaiting GitHub data</div></div><div class="kpi"><div class="kpi-label">Highest DPS</div><div class="kpi-value amber" id="kpiDps">—</div><div class="kpi-sub" id="kpiDpsSub">Awaiting GitHub data</div></div><div class="kpi"><div class="kpi-label">Largest report sample</div><div class="kpi-value" id="kpiReports">—</div><div class="kpi-sub" id="kpiReportsSub">Awaiting GitHub data</div></div></div>
       <section class="section" id="sampleQualitySection" aria-label="Data Quality"><div class="section-head"><h2>Data Quality</h2><div class="section-sub" id="sampleQualitySummary" role="status">Waiting for verified data…</div></div><div class="sample-quality-grid" id="sampleQualityCards"></div><p class="sample-quality-note">Sample-size indicator based on distinct governors per pairing. Battle reports are shown separately in the ranking. Thresholds are heuristic, not statistical confidence levels; repeated battles, equipment, player selection and stale data can still affect results. Freshness warnings remain separate. Counts apply to the selected troop class and reporting window.</p></section>
-      <section class="section" id="chartSection"><div class="section-head"><h2>Trade Efficiency Ranking</h2><div class="section-sub" id="chartSub">All verified commander pairings · Highest to lowest</div></div><div class="chart-card"><div class="legend"><span class="positive">Positive (&gt;100%)</span><span class="negative">Negative (&lt;100%)</span></div><div id="chartRows"></div><div class="chart-axis" id="chartAxis"></div><div class="chart-foot">Dashed line = 100% break-even · Rank: ↑ gained · ↓ lost · — unchanged · N/A unavailable</div></div></section>
+      <section class="section" id="chartSection"><div class="section-head"><h2>Trade Efficiency Ranking</h2><div class="section-sub" id="chartSub">All verified commander pairings · Highest to lowest</div></div><div class="chart-card"><div class="legend"><span class="positive">Positive (&gt;100%)</span><span class="negative">Negative (&lt;100%)</span></div><div class="chart-sample-legend" aria-label="Sample size thresholds"><strong>Data Quality:</strong><span class="sample-badge sample-high">High ≥1,000</span><span class="sample-badge sample-medium">Medium 250–999</span><span class="sample-badge sample-low">Low &lt;250</span><span class="sample-badge sample-unknown">N/A</span><span>Unique Governors</span></div><div id="chartRows"></div><div class="chart-axis" id="chartAxis"></div><div class="chart-foot">Dashed line = 100% break-even · Rank: ↑ gained · ↓ lost · — unchanged · N/A unavailable</div></div></section>
       <section class="section" id="tradeTrendSection" aria-label="Trade Efficiency history for the selected 7, 14 or 30 days">
         <div class="section-head">
           <h2 id="trendHeading">Trade Efficiency — Last 7 Days</h2>
@@ -244,7 +245,7 @@
     const sampleThresholds={high:'1,000+ unique governors',medium:'250–999 unique governors',low:'0–249 unique governors',unknown:'Missing or invalid sample count'};
     function sampleBadge(s){
       const tier=sampleTier(s);
-      return '<span class="sample-badge sample-'+tier+'" title="'+esc(sampleThresholds[tier])+'">'+sampleLabels[tier]+'</span>';
+      return '<span class="sample-badge sample-'+tier+'" title="'+esc(sampleThresholds[tier]+(tier==='unknown'?'':' · Actual: '+num(s.uniqueGovernors)+' unique governors'))+'">'+sampleLabels[tier]+'</span>';
     }
     function renderSampleQuality(items){
       const counts={high:0,medium:0,low:0,unknown:0};
@@ -337,7 +338,7 @@
     function kpis(r){const valid=r.filter(x=>x.s), best=valid[0],dps=valid.reduce((a,b)=>!a||b.s.dps>a.s.dps?b:a,null),size=valid.reduce((a,b)=>!a||b.s.battles>a.s.battles?b:a,null);$('kpiVerified').textContent=`${valid.length?valid.length:state.sync[state.active]==='github'?0:'—'}/${cfg[state.active].ids.length}`;$('kpiVerifiedSub').textContent=state.sync[state.active]==='loading'?'Loading from GitHub…':state.sync[state.active]==='error'?(valid.length?'GitHub unavailable · retained snapshots':'GitHub unavailable'):`${state.data[state.active].lastRunSuccessCount??'?'} monitor checks in GitHub`; $('kpiBest').textContent=best?trade(best.s.tradePercent):'N/A';$('kpiBestSub').textContent=best?pairName(best.id):'Unavailable';$('kpiDps').textContent=dps?three(dps.s.dps):'N/A';$('kpiDpsSub').textContent=dps?pairName(dps.id):'Unavailable';$('kpiReports').textContent=size?num(size.s.battles):'N/A';$('kpiReportsSub').textContent=size?pairName(size.id):'Unavailable';}
     function renderChart(r){if(!r.length){$('chartRows').innerHTML='<div class="empty">No commander pairings match your search.</div>';$('chartAxis').innerHTML='';return;}
       const max=tradeAxisMax(r);
-      $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name">${rankHTML(x)}${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
+      $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=sampleBadge(x.s);return `<div class="chart-row"><div class="chart-name">${rankHTML(x)}${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
       const at=(100/max*100).toFixed(3);$('chartAxis').innerHTML=`<div></div><div class="axis-track"><span style="left:0">0%</span><span style="left:${at}%">100%</span><span>${max}%</span></div><div></div>`;
     }
     function renderTables(r){$('rankingRows').innerHTML=r.map((x,i)=>`<tr><td class="ranknum">${rankHTML(x)}</td><td class="pair-link">${link(x.id)}${pairDataStatus(state.active,x)}</td><td class="num trade ${cls(x.s?.tradePercent)}">${trade(x.s?.tradePercent)}</td><td class="num ${deltaCls(x.delta)}">${deltaText(x.delta)}</td><td class="num">${x.s?num(x.s.battles):'N/A'}</td><td class="num">${sampleTier(x.s)==='unknown'?'N/A':num(x.s.uniqueGovernors)}</td><td>${sampleBadge(x.s)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No matching pairings.</td></tr>';
@@ -1444,7 +1445,7 @@
       box(LEFT,TOP_Y,COL,TOP_H,15,P.chart);
       txt('●',LEFT+22,TOP_Y+30,17,P.green,750);txt('Positive >100%',LEFT+39,TOP_Y+30,14,P.green,650);
       txt('●',LEFT+213,TOP_Y+30,17,P.red,750);txt('Negative <100%',LEFT+230,TOP_Y+30,14,P.red,650);
-      txt('●',LEFT+418,TOP_Y+30,17,P.gold,750);txt('Low sample <250 governors',LEFT+435,TOP_Y+30,14,P.gold,650);
+      txt('Sample: High ≥1,000 · Medium 250–999 · Low <250 · N/A',LEFT+418,TOP_Y+30,11,P.muted,650,'left',COL-440);
       const n=items.length,CHART_FROM=TOP_Y+65,CHART_TO=TOP_Y+TOP_H-55;
       const barRowH=Math.min(28,(CHART_TO-CHART_FROM)/Math.max(n,1));
       const trackX=LEFT+548,trackW=COL-548-112,rateX=LEFT+COL-24;
@@ -1453,7 +1454,7 @@
         if(i%2===1)box(LEFT+12,cy-barRowH/2,COL-24,barRowH,0,'#ffffff05',null);
         txt(rankLabel(r),LEFT+20,cy,12,P.muted,660);txt(rankDeltaText(r),LEFT+44,cy,12,r.rankChange>0?P.green:r.rankChange<0?P.red:P.muted,750);
         txt(pairName(r.id),LEFT+85,cy,15,P.text,620,'left',370);
-        if(isLowSample(r.s))lowDot(LEFT+466,cy);
+        {const tier=sampleTier(r.s),color={high:'#7ee6ad',medium:'#f2cb82',low:'#ff9e98',unknown:'#aab8ca'}[tier];txt(sampleLabels[tier],LEFT+469,cy,12,color,750,'left',70);}
         box(trackX,cy-7,trackW,14,3,P.track,null);
         if(r.s){const color=v>100?P.green:v<100?P.red:'#a2acb8';
           box(trackX,cy-7,trackW*Math.max(v,0)/rankingMax,14,3,color,null);}
@@ -1643,10 +1644,7 @@
         rect(x,y,w,panelH,17,P.chart,P.stroke);
         t('●',x+24,y+32,17,P.green,800);t('Positive (>100%)',x+42,y+32,13,P.green,700);
         t('●',x+232,y+32,17,P.red,800);t('Negative (<100%)',x+250,y+32,13,P.red,700);
-        if(items.some(item=>isLowSample(item.s))){
-          t('●',x+463,y+32,17,P.gold,800);
-          t('Low sample (<250 governors)',x+481,y+32,13,P.gold,700);
-        }
+        t('Sample: High ≥1,000 · Medium 250–999 · Low <250 · N/A',x+463,y+32,12,P.muted,650);
         const ranksX=x+25,namesX=x+91,trackX=x+458,trackW=530,rateX=x+w-22;
         const max=tradeAxisMax(items);
         if(!items.length)t('No commander pairings match this search.',x+34,y+88,15,P.muted,520);
@@ -1654,15 +1652,13 @@
           const cy=y+74+i*rowH;
           if(i>0)line(x+22,cy-18,x+w-22,cy-18,'#34425881');
           t(rankLabel(item),ranksX,cy,12,P.muted2,680);t(rankDeltaText(item),ranksX+27,cy,12,item.rankChange>0?P.green:item.rankChange<0?P.red:P.muted2,750);
-          const nameLabel=pairName(item.id);
-          t(nameLabel,namesX,cy,14,P.white,600);
-          if(isLowSample(item.s)){
-            c.font=font(14,600);
-            // Keep the badge beside the pairing, never on top of the trade bar.
-            const chipX=namesX+c.measureText(nameLabel).width+11;
-            if(chipX+82<trackX-8)lowSampleBadge(chipX,cy);
-            else lowSampleBadge(trackX-90,cy);
-          }
+          let nameLabel=pairName(item.id),nameSize=14;
+          const nameLimit=trackX-82-namesX;
+          c.font=font(nameSize,600);while(c.measureText(nameLabel).width>nameLimit&&nameSize>10){nameSize--;c.font=font(nameSize,600);}
+          if(c.measureText(nameLabel).width>nameLimit){while(nameLabel.length>1&&c.measureText(nameLabel+'…').width>nameLimit)nameLabel=nameLabel.slice(0,-1);nameLabel+='…';}
+          t(nameLabel,namesX,cy,nameSize,P.white,600);
+          const tier=sampleTier(item.s),color={high:'#7ee6ad',medium:'#f2cb82',low:'#ff9e98',unknown:'#aab8ca'}[tier];
+          t(sampleLabels[tier],trackX-72,cy,12,color,750);
           rect(trackX,cy-8,trackW,16,4,P.track);
           if(item.s){
             const val=Number(item.s.tradePercent),fill=val>100?P.green:val<100?P.red:'#9ca3af';

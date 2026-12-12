@@ -132,7 +132,7 @@
           <div class="trend-legend" id="trendLegend" role="group" aria-label="Select pairings to display"></div>
         </div>
         <div class="trend-card">
-          <div class="trend-chart-head"><div><h3>Trade Efficiency Chart</h3><span class="section-sub" id="trendAxisInfo">Trade % · up to 200%</span></div><div class="trend-readability-controls"><label for="trendScale">Scale</label><select class="trend-select" id="trendScale" aria-label="Trade chart vertical scale"><option value="fit" selected>Auto zoom · selected pairs</option><option value="full">Full range (200%)</option></select><label for="trendFocus">Focus</label><select class="trend-select" id="trendFocus" aria-label="Highlight commander pairing"><option value="">All pairs</option></select><button class="action" id="trendFocusReset" type="button" disabled>Reset focus</button></div></div><p class="trend-interaction-hint">Hover a selected pairing or click a name at the right of the chart to highlight its line. Click a data point or near it for Trade % and Δ pp.</p>
+          <div class="trend-chart-head"><div><h3>Trade Efficiency Chart</h3><span class="section-sub" id="trendAxisInfo">Trade % · up to 200%</span></div><div class="trend-readability-controls"><label for="trendScale">Scale</label><select class="trend-select" id="trendScale" aria-label="Trade chart vertical scale"><option value="fit" selected>Auto zoom · selected pairs</option><option value="full">Full range (200% minimum)</option></select><label for="trendFocus">Focus</label><select class="trend-select" id="trendFocus" aria-label="Highlight commander pairing"><option value="">All pairs</option></select><button class="action" id="trendFocusReset" type="button" disabled>Reset focus</button></div></div><p class="trend-interaction-hint">Hover a selected pairing or click a name at the right of the chart to highlight its line. Click a data point or near it for Trade % and Δ pp.</p>
           <div class="trend-summary" id="trendSummary" role="status">Loading 7-day trade history from GitHub…</div>
           <div class="trend-chart-wrap" id="trendChartWrap"><div class="trend-scroller" id="trendGraphic"><div class="empty">Loading recorded site snapshots…</div></div><div class="trend-point-popup" id="trendPointPopup" hidden role="status"></div></div>
           <p class="trend-foot" id="trendFoot">7-day rolling window · 7-day Open Field snapshots. Each point comes from RoK Battles site generations recorded in GitHub.</p>
@@ -185,7 +185,11 @@
     const EXPORT_SCENARIO=MODE_SHORT+'/openField';
     const MODE_FILE=MODE_SHORT+'_OpenField';
     const initialTroop=['inf','cav','arch'].includes(modeParams.get('troop'))?modeParams.get('troop'):'inf';
-    const TRADE_AXIS_MAX=200; // Fixed scale for web charts and PNG exports
+    // Keep the familiar 200% range unless a visible pairing needs more space.
+    function tradeAxisMax(items){
+      const peak=Math.max(200,...items.map(item=>item.s?.tradePercent??0));
+      return Math.ceil(peak/25)*25;
+    }
     const HISTORY_DAY_MS=24*60*60*1000;
     const HISTORY_PERIODS=[7,14,30];
     const HISTORY_DASHES=['','8 3','2 3','11 4 2 4','5 3','14 4','3 3 8 3'];
@@ -301,7 +305,7 @@
       for(const t of ['inf','cav','arch']){const top=rows(t).find(x=>x.s),waiting=state.sync[t]==='loading';$('hero'+({inf:'Inf',cav:'Cav',arch:'Arch'}[t])+'Pair').textContent=top?pairName(top.id):waiting?'Loading from GitHub…':'Data unavailable';$('hero'+({inf:'Inf',cav:'Cav',arch:'Arch'}[t])+'Rate').textContent=top?trade(top.s.tradePercent):'—';}}
     function kpis(r){const valid=r.filter(x=>x.s), best=valid[0],dps=valid.reduce((a,b)=>!a||b.s.dps>a.s.dps?b:a,null),size=valid.reduce((a,b)=>!a||b.s.battles>a.s.battles?b:a,null);$('kpiVerified').textContent=`${valid.length?valid.length:state.sync[state.active]==='github'?0:'—'}/${cfg[state.active].ids.length}`;$('kpiVerifiedSub').textContent=state.sync[state.active]==='loading'?'Loading from GitHub…':state.sync[state.active]==='error'?(valid.length?'GitHub unavailable · retained snapshots':'GitHub unavailable'):`${state.data[state.active].lastRunSuccessCount??'?'} monitor checks in GitHub`; $('kpiBest').textContent=best?trade(best.s.tradePercent):'N/A';$('kpiBestSub').textContent=best?pairName(best.id):'Unavailable';$('kpiDps').textContent=dps?three(dps.s.dps):'N/A';$('kpiDpsSub').textContent=dps?pairName(dps.id):'Unavailable';$('kpiReports').textContent=size?num(size.s.battles):'N/A';$('kpiReportsSub').textContent=size?pairName(size.id):'Unavailable';}
     function renderChart(r){if(!r.length){$('chartRows').innerHTML='<div class="empty">No commander pairings match your search.</div>';$('chartAxis').innerHTML='';return;}
-      const max=TRADE_AXIS_MAX;
+      const max=tradeAxisMax(r);
       $('chartRows').innerHTML=r.map((x,i)=>{const v=x.s?.tradePercent;const width=x.s?Math.max(0,Math.min(100,v/max*100)):0;const marker=100/max*100;const sample=isLowSample(x.s)?`<span class="low-sample" title="Only ${esc(x.s.uniqueGovernors)} unique governors">Low sample</span>`:'';return `<div class="chart-row"><div class="chart-name">${rankHTML(x)}${link(x.id)}${sample}${pairDataStatus(state.active,x)}</div><div class="track">${x.s?`<div class="bar ${cls(v)}" style="width:${width.toFixed(3)}%"></div>`:''}<div class="marker" style="left:${marker.toFixed(3)}%"></div></div><div class="rate-label ${cls(v)}">${trade(v)}</div></div>`;}).join('');
       const at=(100/max*100).toFixed(3);$('chartAxis').innerHTML=`<div></div><div class="axis-track"><span style="left:0">0%</span><span style="left:${at}%">100%</span><span>${max}%</span></div><div></div>`;
     }
@@ -1403,7 +1407,8 @@
         txt(s[2],x+18,226,14,P.sub,560,'left',KW-34);
       });
       const TOP_T=271,TOP_Y=294,TOP_H=493,LEFT=M,RIGHT=M+COL+G;
-      // LEFT: latest Trade % for every visible pairing, fixed 0..200% axis.
+      // LEFT: latest Trade % for every visible pairing.
+      const rankingMax=tradeAxisMax(items);
       heading('Trade Efficiency Ranking',LEFT,TOP_T,items.length+' pairings · latest '+MODE_ADJ+' snapshot');
       box(LEFT,TOP_Y,COL,TOP_H,15,P.chart);
       txt('●',LEFT+22,TOP_Y+30,17,P.green,750);txt('Positive >100%',LEFT+39,TOP_Y+30,14,P.green,650);
@@ -1420,15 +1425,15 @@
         if(isLowSample(r.s))lowDot(LEFT+466,cy);
         box(trackX,cy-7,trackW,14,3,P.track,null);
         if(r.s){const color=v>100?P.green:v<100?P.red:'#a2acb8';
-          box(trackX,cy-7,trackW*Math.min(Math.max(v,0),200)/200,14,3,color,null);}
-        const mid=trackX+trackW/2;
+          box(trackX,cy-7,trackW*Math.max(v,0)/rankingMax,14,3,color,null);}
+        const mid=trackX+trackW*100/rankingMax;
         c.save();c.setLineDash([4,3]);stroke(mid,cy-12,mid,cy+12,'#e4edf5',1.3);c.restore();
         txt(r.s?trade(v):'N/A',rateX,cy,15,!r.s?P.muted:v>100?P.green:v<100?P.red:P.text,770,'right',100);
       });
       const axisY=TOP_Y+TOP_H-31;
       txt('0%',trackX,axisY,12,P.muted,550);
-      txt('100%',trackX+trackW/2,axisY,12,P.muted,550,'center');
-      txt('200%',trackX+trackW,axisY,12,P.muted,550,'right');
+      txt('100%',trackX+trackW*100/rankingMax,axisY,12,P.muted,550,'center');
+      txt(rankingMax+'%',trackX+trackW,axisY,12,P.muted,550,'right');
       txt('Dashed line = 100% break-even · Rank: ↑ gained / ↓ lost / — unchanged / N/A unavailable',LEFT+22,TOP_Y+TOP_H-14,11,P.muted,530);
       // RIGHT: actual selected historic observations, never generated/synthetic days.
       const model=historyView(type),series=model.series.filter(s=>s.points.length),metric=model.metric;
@@ -1611,7 +1616,7 @@
           t('Low sample (<250 governors)',x+481,y+32,13,P.gold,700);
         }
         const ranksX=x+25,namesX=x+91,trackX=x+458,trackW=530,rateX=x+w-22;
-        const max=TRADE_AXIS_MAX;
+        const max=tradeAxisMax(items);
         if(!items.length)t('No commander pairings match this search.',x+34,y+88,15,P.muted,520);
         items.forEach((item,i)=>{
           const cy=y+74+i*rowH;

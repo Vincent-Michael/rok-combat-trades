@@ -1540,14 +1540,15 @@
       return canvas;
     }
 
-    function exportScreenshot(mode='report') {
+    function exportScreenshot(mode='report',requiredHeight=0) {
       const type=state.active, items=selected(), all=rows(type), name=cfg[type].name;
       if(!all.some(x=>x.s))throw Error('No verified GitHub data loaded. Sync GitHub first.');
       if(mode==='report')return exportLandscapeReport(type,items,all,name);
       const WIDTH=1260, SCALE=2, margin=56, contentW=WIDTH-margin*2;
       const scratch=document.createElement('canvas');
       scratch.width=WIDTH*SCALE;
-      scratch.height=(mode==='chart'?1250:mode==='trend'?1350:4400)*SCALE;
+      const bufferHeight=requiredHeight||(mode==='chart'?800+39*items.length:mode==='trend'?1450:4400);
+      scratch.height=bufferHeight*SCALE;
       const c=scratch.getContext('2d',{alpha:false});
       if(!c)throw new Error('Canvas rendering is unavailable in this browser');
       c.setTransform(SCALE,0,0,SCALE,0,0);
@@ -1769,7 +1770,7 @@
         y=paragraph(`Checked: ${simpleDate(state.data[type].lastCheckedAtUTC)} · Site generated: ${generation(type)} · ${ageStatus(type)}`,margin,y,contentW,12,P.muted2,19,530)+22;
         return y;
       }
-      c.fillStyle=P.background;c.fillRect(0,0,WIDTH,mode==='chart'?1250:mode==='trend'?1350:4400);
+      c.fillStyle=P.background;c.fillRect(0,0,WIDTH,bufferHeight);
       let y=drawHeader();
       if(mode==='report')y=drawKpis(y);
       else y+=20;
@@ -1782,7 +1783,11 @@
       t('Made by Vinc69cmAløT',WIDTH-margin,y+39,14,P.gold,700,'right');
       y+=65;
       const croppedH=Math.ceil(y+15);
-      if(croppedH>(mode==='chart'?1250:mode==='trend'?1350:4400))throw Error('The selected report is too tall for the screenshot buffer');
+      if(croppedH>bufferHeight){
+        if(requiredHeight)throw Error('Screenshot layout changed during export');
+        scratch.height=0;
+        return exportScreenshot(mode,croppedH);
+      }
       const output=document.createElement('canvas');output.width=WIDTH*SCALE;output.height=croppedH*SCALE;
       const oc=output.getContext('2d',{alpha:false});if(!oc)throw Error('Screenshot canvas could not be initialized');
       oc.drawImage(scratch,0,0,output.width,output.height,0,0,output.width,output.height);

@@ -1096,13 +1096,18 @@
       const label=labels.length?labels.join(' / '):'Skill '+match[1]+' · Name unavailable in supplied localization';
       return '<span class="'+(labels.length?'sc-skill-name':'sc-skill-unknown')+'" title="'+esc('Skill ID: '+match[1])+'">'+esc(label)+'</span> — '+esc(match[2]);
     }
+    // Shared visible Pair Stats definition for the march card and PNG export.
+    function setupMainStatMetrics(totals){
+      const keys=['ms','atk','def','hp',...['normal','smite','skill','combo','res'].filter(k=>totals[k]!==0)];
+      const byKey=Object.fromEntries(COMMANDER_STAT_METRICS.map(m=>[m[0],m]));
+      return keys.map(k=>byKey[k]);
+    }
     function setupCommanderStatsHTML(id,type,key,open=false){
       const model=commanderStatModel(id,type),{heroes,totals}=model;
       const coreKeys=['ms','atk','def','hp'],bonusKeys=['normal','smite','skill','combo','res'];
-      const metricsByKey=Object.fromEntries(COMMANDER_STAT_METRICS.map(m=>[m[0],m]));
       // Zero bonuses are omitted; unresolved values are explicitly N/A rather than hidden.
       const showBonus=k=>totals[k]!==0;
-      const mainMetrics=[...coreKeys,...bonusKeys.filter(showBonus)].map(k=>metricsByKey[k]);
+      const mainMetrics=setupMainStatMetrics(totals);
       // General damage remains distinct in the detailed breakdown, never redistributed to specific damage types.
       const detailMetrics=COMMANDER_STAT_METRICS.filter(([k])=>!coreKeys.includes(k)&&!bonusKeys.includes(k)&&showBonus(k));
       const breakdownMetrics=COMMANDER_STAT_METRICS.filter(([k])=>coreKeys.includes(k)||showBonus(k)||heroes.some(h=>h.values[k]!==0));
@@ -1257,14 +1262,20 @@
         const pairs=setup.slots[t].map(slot=>{
           const p=sel.pairs.find(q=>q.type===t&&q.id===slot.id);
           const flags=[isLowSample(p.s)?'Low sample':'',snapshotFreshness(p.s)!=='fresh'?snapshotFreshness(p.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[p.id]?'Update failed':''].filter(Boolean);
-          return {name:pairName(p.id),score:p.score,governors:p.s.uniqueGovernors,reports:p.s.battles,generated:simpleDate(p.s.generatedAtUTC||p.s.generatedAtMs),locked:slot.locked,flags:flags.join(' · ')};
+          const statModel=commanderStatModel(p.id,t);
+          const stats=setupMainStatMetrics(statModel.totals).map(([k,label,icon])=>({key:k,label,icon,value:statModel.totals[k],known:statModel.heroes.filter(h=>h.values[k]!==null).reduce((sum,h)=>sum+h.values[k],0)}));
+          return {name:pairName(p.id),score:p.score,governors:p.s.uniqueGovernors,reports:p.s.battles,generated:simpleDate(p.s.generatedAtUTC||p.s.generatedAtMs),locked:slot.locked,flags:flags.join(' · '),stats};
         });
         return {name:cfg[t].name,average:pairs.reduce((n,p)=>n+p.score,0)/pairs.length,pairs};
       });
       return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,large:setup.large};
     }
     function drawSetupPNG(model){
-      const W=1600,M=48,S=2,H=306+model.groups.reduce((n,g)=>n+74+Math.ceil(g.pairs.length/2)*126+20,0)+104;
+      const W=1600,M=48,S=2,START_Y=316,ROW_GAP=12,GROUP_GAP=27,GROUP_HEAD=47,STAT_TOP=146,STAT_H=68,STAT_GAP=8;
+      const cardHeight=p=>STAT_TOP+Math.ceil(p.stats.length/3)*(STAT_H+STAT_GAP)-STAT_GAP+16;
+      const rowHeights=g=>Array.from({length:Math.ceil(g.pairs.length/2)},(_,i)=>Math.max(...g.pairs.slice(i*2,i*2+2).map(cardHeight)));
+      const groupHeight=g=>GROUP_HEAD+rowHeights(g).reduce((sum,h)=>sum+h+ROW_GAP,0)+GROUP_GAP;
+      const H=START_Y+model.groups.reduce((sum,g)=>sum+groupHeight(g),0)+80;
       const canvas=document.createElement('canvas');canvas.width=W*S;canvas.height=H*S;
       const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Canvas unavailable');c.setTransform(S,0,0,S,0,0);
       const P={bg:'#0b111d',panel:'#131f30',card:'#182638',stroke:'#35465e',text:'#edf3fb',muted:'#a1aec2',gold:'#f1bf6b',green:'#22c55e',red:'#f87171'};
@@ -1281,27 +1292,39 @@
       txt(model.groups.map(g=>g.pairs.length+' '+g.name).join('  ·  ')+(model.large?'  ·  Min. 250 governors':''),M,181,19,P.muted,550,'left',W-2*M);
       const KW=(W-2*M-24)/3;
       [['SELECTED MARCHES',model.total+' / '+model.total,P.text],['AVERAGE TRADE',trade(model.average),color(model.average)],['WEAKEST TRADE',trade(model.weakest),color(model.weakest)]].forEach((a,i)=>{const x=M+i*(KW+12);box(x,207,KW,83);txt(a[0],x+18,229,13,P.muted,750);txt(a[1],x+18,265,30,a[2],800);});
-      let y=316;
+      let y=START_Y;
       for(const group of model.groups){
         txt(group.name.toUpperCase()+' · '+group.pairs.length+' '+(group.pairs.length===1?'MARCH':'MARCHES'),M,y+17,21,P.gold,800);
         txt('Avg. Trade: '+trade(group.average),W-M,y+17,22,color(group.average),750,'right');
-        const cw=(W-2*M-14)/2,top=y+47;
+        const cw=(W-2*M-14)/2,top=y+GROUP_HEAD,heights=rowHeights(group);
         group.pairs.forEach((p,i)=>{
-          const x=M+(i%2)*(cw+14),yy=top+Math.floor(i/2)*126;
-          box(x,yy,cw,114,P.card,p.locked?'#9c7945':P.stroke,11);
+          const row=Math.floor(i/2),x=M+(i%2)*(cw+14),yy=top+heights.slice(0,row).reduce((sum,h)=>sum+h+ROW_GAP,0);
+          box(x,yy,cw,heights[row],P.card,p.locked?'#9c7945':P.stroke,11);
           txt('MARCH '+(i+1)+(p.locked?'  ·  LOCKED':''),x+17,yy+18,12,p.locked?P.gold:P.muted,750);
           txt(trade(p.score),x+cw-17,yy+39,27,color(p.score),800,'right',130);
           txt(p.name,x+17,yy+43,22,P.text,740,'left',cw-175);
           txt(num(p.governors)+' governors  ·  '+num(p.reports)+' reports',x+17,yy+72,15,P.muted,550);
           txt('Snapshot: '+p.generated,x+17,yy+95,13,P.muted,520,'left',cw-34);
           if(p.flags)txt(p.flags,x+cw-17,yy+72,12,P.gold,650,'right',Math.max(140,cw-340));
+          c.strokeStyle=P.stroke;c.lineWidth=1;c.beginPath();c.moveTo(x+17,yy+112);c.lineTo(x+cw-17,yy+112);c.stroke();
+          txt('Pair Stats',x+17,yy+129,16,P.text,750);
+          const sw=(cw-34-2*STAT_GAP)/3;
+          p.stats.forEach((stat,j)=>{
+            const sx=x+17+(j%3)*(sw+STAT_GAP),sy=yy+STAT_TOP+Math.floor(j/3)*(STAT_H+STAT_GAP);
+            box(sx,sy,sw,STAT_H,'#0e1928',P.stroke,8);
+            txt(stat.label,sx+11,sy+16,13,P.muted,600,'left',sw-22);
+            const value=stat.value;
+            txt(commanderStatFmt(value),sx+11,sy+(value===null&&stat.known!==0?36:44),23,value===null?P.muted:value>0?'#7ee6ad':value<0?'#ff9e98':P.text,780,'left',sw-22);
+            if(value===null&&stat.known!==0)txt(commanderStatFmt(stat.known)+' confirmed',sx+11,sy+56,11,P.muted,550,'left',sw-22);
+          });
         });
-        y=top+Math.ceil(group.pairs.length/2)*126+27;
+        y+=groupHeight(group);
       }
       c.strokeStyle=P.stroke;c.lineWidth=1;c.beginPath();c.moveTo(M,y);c.lineTo(W-M,y);c.stroke();
-      txt('Equal-weight mean of observed individual pair trades. Not a multi-march combat simulation.',M,y+23,15,P.muted,550,'left',W-2*M);
-      txt('Source: RoK Battles · '+model.mode,M,y+49,15,P.muted,550);
-      txt('Made by Vinc69cmAløT',W-M,y+49,15,P.gold,750,'right');
+      txt('Pair Stats: expertised, pure troops, static Open Field skill bonuses only (neutral territory).',M,y+17,14,P.muted,550,'left',W-2*M);
+      txt('Equal-weight mean of observed individual pair trades. Not a multi-march combat simulation.',M,y+36,14,P.muted,550,'left',W-2*M);
+      txt('Source: RoK Battles · '+model.mode,M,y+59,15,P.muted,550);
+      txt('Made by Vinc69cmAløT',W-M,y+59,15,P.gold,750,'right');
       return canvas;
     }
     async function exportSetupPNG(){

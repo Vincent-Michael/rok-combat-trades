@@ -1376,6 +1376,27 @@
     // Screenshot creation requires a successful dataset fetch.
 
     // Landscape (16:9) Full Report screenshot; chart-only/trend-only exports remain unchanged.
+    // Canvas badges mirror the website's sample-size palette and thresholds.
+    function pngSampleBadge(c,x,y,tier,label=sampleLabels[tier],size=12){
+      const palette={high:['#7ee6ad','#14372b'],medium:['#f2cb82','#3a3021'],low:['#ff9e98','#40272b'],unknown:['#aab8ca','#253142']};
+      const [color,bg]=palette[tier]||palette.unknown;
+      c.save();c.font='750 '+size+'px Inter,system-ui,"Segoe UI",Arial,sans-serif';
+      const w=Math.ceil(c.measureText(label).width)+24,h=size+8;
+      c.beginPath();if(c.roundRect)c.roundRect(x,y-h/2,w,h,5);else c.rect(x,y-h/2,w,h);
+      c.fillStyle=bg;c.fill();c.strokeStyle=color;c.lineWidth=1;c.stroke();
+      c.beginPath();c.arc(x+8,y,3,0,Math.PI*2);c.fillStyle=color;c.fill();
+      c.textBaseline='middle';c.textAlign='left';c.fillText(label,x+15,y);c.restore();
+      return w;
+    }
+    function pngSampleLegend(c,x,y,size=12){
+      c.save();c.font='700 '+size+'px Inter,system-ui,"Segoe UI",Arial,sans-serif';
+      c.fillStyle='#aebdd0';c.textBaseline='middle';c.textAlign='left';
+      const title='Data Quality:';c.fillText(title,x,y);x+=c.measureText(title).width+10;
+      for(const [tier,label] of [['high','High ≥1,000'],['medium','Medium 250–999'],['low','Low <250'],['unknown','N/A']]){
+        x+=pngSampleBadge(c,x,y,tier,label,size)+8;
+      }
+      c.font='500 '+size+'px Inter,system-ui,"Segoe UI",Arial,sans-serif';c.fillStyle='#aebdd0';c.fillText('Unique Governors',x,y);c.restore();
+    }
     function exportLandscapeReport(type,items,all,name){
       const W=2800,H=1575,S=2,M=48,G=30,COL=(W-2*M-G)/2;
       const canvas=document.createElement('canvas');
@@ -1452,7 +1473,7 @@
       box(LEFT,TOP_Y,COL,TOP_H,15,P.chart);
       txt('●',LEFT+22,TOP_Y+30,17,P.green,750);txt('Positive >100%',LEFT+39,TOP_Y+30,14,P.green,650);
       txt('●',LEFT+213,TOP_Y+30,17,P.red,750);txt('Negative <100%',LEFT+230,TOP_Y+30,14,P.red,650);
-      txt('Sample: High ≥1,000 · Medium 250–999 · Low <250 · N/A',LEFT+418,TOP_Y+30,11,P.muted,650,'left',COL-440);
+      pngSampleLegend(c,LEFT+418,TOP_Y+30,13);
       const n=items.length,CHART_FROM=TOP_Y+65,CHART_TO=TOP_Y+TOP_H-55;
       const barRowH=Math.min(28,(CHART_TO-CHART_FROM)/Math.max(n,1));
       const trackX=LEFT+548,trackW=COL-548-112,rateX=LEFT+COL-24;
@@ -1461,7 +1482,7 @@
         if(i%2===1)box(LEFT+12,cy-barRowH/2,COL-24,barRowH,0,'#ffffff05',null);
         txt(rankLabel(r),LEFT+20,cy,12,P.muted,660);txt(rankDeltaText(r),LEFT+44,cy,12,r.rankChange>0?P.green:r.rankChange<0?P.red:P.muted,750);
         txt(pairName(r.id),LEFT+85,cy,15,P.text,620,'left',370);
-        {const tier=sampleTier(r.s),color={high:'#7ee6ad',medium:'#f2cb82',low:'#ff9e98',unknown:'#aab8ca'}[tier];txt(sampleLabels[tier],LEFT+469,cy,12,color,750,'left',70);}
+        pngSampleBadge(c,LEFT+464,cy,sampleTier(r.s),undefined,11);
         box(trackX,cy-7,trackW,14,3,P.track,null);
         if(r.s){const color=v>100?P.green:v<100?P.red:'#a2acb8';
           box(trackX,cy-7,trackW*Math.max(v,0)/rankingMax,14,3,color,null);}
@@ -1520,9 +1541,9 @@
         series.forEach((s,i)=>{
           const x=RIGHT+24+(i%2)*LEG_COL,y=LEG_TOP+Math.floor(i/2)*LEG_H,latest=s.points[s.points.length-1];
           smallLegendDot(x,y,s.color);
-          txt(s.name,x+27,y,14,P.text,550,'left',LEG_COL-138);
+          txt(s.name,x+27,y,14,P.text,550,'left',LEG_COL-197);
           txt(trade(latest.trade),x+LEG_COL-13,y,14,P.sub,680,'right',108);
-          if(latest.governors<LOW_SAMPLE_GOVERNORS)lowDot(x+LEG_COL-125,y);
+          pngSampleBadge(c,x+LEG_COL-158,y,sampleTier({uniqueGovernors:latest.governors}),undefined,10);
         });
         txt('Site-generated data only · Missing periods are not interpolated',RIGHT+23,TOP_Y+TOP_H-15,11,P.muted,520);
       }
@@ -1532,17 +1553,18 @@
       heading('Trade Ranking & Battle Reports',LEFT,TABLE_TITLE,'Δ pp vs earlier distinct '+MODE_SHORT+' snapshot');
       box(LEFT,TABLE_Y,COL,TABLE_H,14,P.panel);
       box(LEFT,TABLE_Y,COL,HEADER_H,11,'#1c2c41',null);
-      const rx=[LEFT+23,LEFT+105,LEFT+COL-403,LEFT+COL-237,LEFT+COL-20];
-      ['# / Δ','Commander Pairing','Trade %','Δ pp','Reports'].forEach((label,i)=>txt(label,rx[i],TABLE_Y+20,14,P.sub,790,i<2?'left':'right'));
+      const rx=[LEFT+23,LEFT+105,LEFT+650,LEFT+770,LEFT+945,LEFT+1115,LEFT+1150];
+      ['# / Δ','Commander Pairing','Trade %','Δ pp','Reports','Unique Governors','Data Quality'].forEach((label,i)=>txt(label,rx[i],TABLE_Y+20,14,P.sub,790,i<2||i===6?'left':'right'));
       items.forEach((r,i)=>{
         const yy=DATA_FROM+(i+.5)*rowH,v=r.s?.tradePercent;
         if(i%2)box(LEFT+8,DATA_FROM+i*rowH,COL-16,rowH,0,'#ffffff07',null);
         txt(rankLabel(r),rx[0],yy,13,P.muted,670);txt(rankDeltaText(r),rx[0]+28,yy,13,r.rankChange>0?P.green:r.rankChange<0?P.red:P.muted,750);
-        txt(pairName(r.id),rx[1],yy,15,P.text,600,'left',590);
-        if(isLowSample(r.s))lowDot(LEFT+COL-491,yy);
+        txt(pairName(r.id),rx[1],yy,15,P.text,600,'left',435);
         txt(r.s?trade(v):'N/A',rx[2],yy,15,!r.s?P.muted:v>100?P.green:v<100?P.red:P.text,710,'right',140);
         txt(deltaText(r.delta),rx[3],yy,14,r.delta===null?P.muted:r.delta>0?P.green:r.delta<0?P.red:P.sub,700,'right',145);
-        txt(r.s?num(r.s.battles):'N/A',rx[4],yy,14,P.text,570,'right',170);
+        txt(r.s?num(r.s.battles):'N/A',rx[4],yy,14,P.text,570,'right',165);
+        txt(sampleTier(r.s)==='unknown'?'N/A':num(r.s.uniqueGovernors),rx[5],yy,14,P.text,570,'right',160);
+        pngSampleBadge(c,rx[6],yy,sampleTier(r.s),undefined,11);
       });
       heading('Detailed Combat Statistics',RIGHT,TABLE_TITLE,'KP gained / lost · DPS / SPS / TPS');
       box(RIGHT,TABLE_Y,COL,TABLE_H,14,P.panel);
@@ -1565,7 +1587,7 @@
         maxDps&&maxReports?'Highest DPS: '+pairName(maxDps.id)+' ('+three(maxDps.s.dps)+'). Most reports: '+pairName(maxReports.id)+' ('+num(maxReports.s.battles)+').':'No validated battle reports available.'
       ];
       const rightInsights=[
-        'Low sample (<250 governors): '+low.length+' pairing(s). Amber marks identify the affected pairings.',
+        'Low sample (<250 governors): '+low.length+' pairing(s). Data Quality badges identify sample-size tiers.',
         'Δ pp requires an earlier distinct verified '+MODE_SHORT+'/Open Field site snapshot; otherwise N/A.',
         'Primary / secondary commander direction is preserved for every pairing.'
       ];
@@ -1651,7 +1673,7 @@
         rect(x,y,w,panelH,17,P.chart,P.stroke);
         t('●',x+24,y+32,17,P.green,800);t('Positive (>100%)',x+42,y+32,13,P.green,700);
         t('●',x+232,y+32,17,P.red,800);t('Negative (<100%)',x+250,y+32,13,P.red,700);
-        t('Sample: High ≥1,000 · Medium 250–999 · Low <250 · N/A',x+463,y+32,12,P.muted,650);
+        pngSampleLegend(c,x+463,y+32,12);
         const ranksX=x+25,namesX=x+91,trackX=x+458,trackW=530,rateX=x+w-22;
         const max=tradeAxisMax(items);
         if(!items.length)t('No commander pairings match this search.',x+34,y+88,15,P.muted,520);
@@ -1664,8 +1686,7 @@
           c.font=font(nameSize,600);while(c.measureText(nameLabel).width>nameLimit&&nameSize>10){nameSize--;c.font=font(nameSize,600);}
           if(c.measureText(nameLabel).width>nameLimit){while(nameLabel.length>1&&c.measureText(nameLabel+'…').width>nameLimit)nameLabel=nameLabel.slice(0,-1);nameLabel+='…';}
           t(nameLabel,namesX,cy,nameSize,P.white,600);
-          const tier=sampleTier(item.s),color={high:'#7ee6ad',medium:'#f2cb82',low:'#ff9e98',unknown:'#aab8ca'}[tier];
-          t(sampleLabels[tier],trackX-72,cy,12,color,750);
+          pngSampleBadge(c,trackX-77,cy,sampleTier(item.s),undefined,11);
           rect(trackX,cy-8,trackW,16,4,P.track);
           if(item.s){
             const val=Number(item.s.tradePercent),fill=val>100?P.green:val<100?P.red:'#9ca3af';
@@ -1685,7 +1706,7 @@
       function drawTradeTrend(y){
         const model=historyView(type),valid=model.series.filter(s=>s.points.length),metric=model.metric;
         y=sectionHead(`Trade Efficiency — Last ${state.trendDays} Days`,y,`${model.series.length} pairing(s) · ${metric==='trade'?'Trade %':'Change (Δ pp)'}`);
-        const panelH=valid.length>1?Math.max(560,450+Math.ceil(valid.length/2)*24):448,panelY=y,x=margin,w=contentW;
+        const panelH=(valid.length>1?Math.max(560,450+Math.ceil(valid.length/2)*24):448)+34,panelY=y,x=margin,w=contentW;
         rect(x,panelY,w,panelH,17,P.chart,P.stroke);
         if(!valid.length){t(`No verified ${state.trendDays}-day GitHub history is available.`,x+25,y+78,17,P.muted);return y+panelH+42;}
         const bounds=historyBounds(valid,metric,state.trendScale),allpts=valid.flatMap(s=>s.points),first=Math.min(...allpts.map(p=>p.time)),last=Math.max(...allpts.map(p=>p.time));
@@ -1723,15 +1744,13 @@
           });
         });
         if(valid.length===1){const s=valid[0];t(`${s.name}  ·  First ${trade(s.points[0].trade)}  ·  Latest ${trade(s.points[s.points.length-1].trade)}  ·  Δ ${deltaText(s.delta)} pp`,x+25,by+61,14,s.delta>=0?P.green:P.red,700);
-          if(s.points[s.points.length-1].governors<LOW_SAMPLE_GOVERNORS)lowSampleBadge(x+w-120,by+61);
+          pngSampleBadge(c,x+w-105,by+61,sampleTier({uniqueGovernors:s.points[s.points.length-1].governors}),undefined,11);
         }
         else valid.forEach((series,i)=>{const col=i%2,row=Math.floor(i/2),xx=x+28+col*548,yy=by+54+row*24;
           rect(xx,yy-3,19,4,1,series.color);t(series.name,xx+29,yy,12,P.white,540);
-          if(series.points[series.points.length-1].governors<LOW_SAMPLE_GOVERNORS){
-            c.font=font(12,540);const bx=xx+29+c.measureText(series.name).width+12;
-            if(bx+82<x+(col+1)*548-10)lowSampleBadge(bx,yy);
-          }
+          pngSampleBadge(c,xx+443,yy,sampleTier({uniqueGovernors:series.points[series.points.length-1].governors}),undefined,11);
         });
+        pngSampleLegend(c,x+25,panelY+panelH-49,12);
         t(`Rolling ${state.trendDays}-day window · Actual ${MODE_SHORT} / Open Field site generations only`,x+25,panelY+panelH-20,12,P.muted2,550);
         return y+panelH+44;
       }

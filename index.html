@@ -1218,7 +1218,7 @@
           const qualityDetail=current?setupQualityHTML(current,qualityKey,openQuality.has(qualityKey)):'';
           const statsDetail=slot.id?setupCommanderStatsHTML(slot.id,t,qualityKey,openStats.has(qualityKey)):'';
           const lockIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="'+(slot.locked?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.5-2')+'"/></svg>';
-          html+='<article class="setup-march'+(slot.locked?' is-locked':'')+'"><div class="setup-march-head"><span>March '+(i+1)+'</span><button type="button" class="setup-lock" data-setup-lock="'+t+':'+i+'" aria-pressed="'+Boolean(slot.locked)+'" title="'+(slot.locked?'Unlock this march to edit or optimize it':'Lock this march to keep the selected pairing')+'"'+(!slot.id?' disabled':'')+'>'+lockIcon+(slot.locked?'Locked':'Lock')+'</button></div>'+trigger+'<div class="setup-march-info">'+detail+'</div>'+qualityDetail+statsDetail+'</article>';
+          html+='<article class="setup-march'+(slot.locked?' is-locked':'')+'"><div class="setup-march-head"><span>March '+(i+1)+'</span><button type="button" class="setup-lock" data-setup-lock="'+t+':'+i+'" aria-pressed="'+Boolean(slot.locked)+'" title="'+(slot.locked?'Unlock this march to edit or optimize it':'Lock this march to keep the selected pairing')+'"'+(!slot.id?' disabled':'')+'>'+lockIcon+(slot.locked?'Locked':'Lock')+'</button></div>'+trigger+'<div class="setup-march-info">'+detail+'</div>'+statsDetail+qualityDetail+'</article>';
         });
         html+='</div></div>';
       }

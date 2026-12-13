@@ -126,6 +126,7 @@
     .sc-heading{display:flex;align-items:center;gap:8px;padding:7px 2px;color:#d4dfef;font-size:12px;font-weight:750}.sc-heading .sq-shield{width:15px;height:15px;fill:none;stroke-width:1.7;flex:none}.sc-heading .sq-hint{margin-left:auto;color:var(--muted);font-weight:550;font-size:10px}
     .sc-details{border-top:1px solid #35465e;padding-top:5px;margin-top:8px}.sc-details>summary{color:#b8cce4!important;min-height:32px}.sc-details>summary .sq-chevron{margin-left:auto}.sc-details[open]>summary .sq-chevron{transform:rotate(180deg)}.sc-skill-name{color:#e5edf8;font-weight:750}.sc-skill-unknown{color:#aabbd1;font-weight:650}
     .brand-block{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.brand-block .build-version{margin-left:55px;padding:4px 8px;gap:7px;line-height:1.3}.build-version-caption{font-size:10px;font-weight:650;color:#aebdd0}.brand-block .build-version-label{font-size:12px}.brand-block .build-version-sha{font-size:10px}@media(max-width:450px){.brand-block .build-version{margin-left:0}.brand-block{gap:5px}}
+    .setup-sample-legend{margin:0 0 16px;padding:10px 12px;border:1px solid #35465e;border-radius:8px;background:#121e2e}.setup-march-info .setup-data-quality{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.setup-data-quality .sample-badge{padding:3px 6px;font-size:10px}
   </style>
 </head>
 <body>
@@ -201,6 +202,7 @@
         <div class="setup-kpis" aria-label="Setup statistics"><div class="setup-stat"><p class="setup-caption">Selected marches</p><strong id="setupFilled">0 / 6</strong></div><div class="setup-stat"><p class="setup-caption">Avg. trade</p><strong id="setupAvg">—</strong></div><div class="setup-stat"><p class="setup-caption">Weakest trade</p><strong id="setupWeak">—</strong></div></div>
       </div>
       <div class="section-head"><h2>2. Your commander pairings</h2><div class="section-sub">Lock a march to keep it during optimization.</div></div>
+      <div class="chart-sample-legend setup-sample-legend" aria-label="Data Quality thresholds"><strong>Data Quality:</strong><span class="sample-badge sample-high">High ≥1,000</span><span class="sample-badge sample-medium">Medium 250–999</span><span class="sample-badge sample-low">Low &lt;250</span><span class="sample-badge sample-unknown">N/A</span><span>Unique Governors</span></div>
       <div id="setupMarches"></div>
       <div id="setupPairPicker" class="setup-picker" popover="manual" role="dialog" aria-labelledby="setupPickerTitle">
         <div class="sp-top"><div><strong id="setupPickerTitle">Select commander pairing</strong><small id="setupPickerSubtitle"></small></div><button type="button" class="sp-close" data-setup-picker-close aria-label="Close pairing selection">Close ×</button></div>
@@ -1220,9 +1222,9 @@
           let detail=available?'<span>'+available+' eligible pairing(s)</span>':'<span class="setup-bad">No eligible pairings available. Change other marches or filters.</span>';
           if(current){
             const flags=[isLowSample(current.s)?'Low sample':'',snapshotFreshness(current.s)!=='fresh'?snapshotFreshness(current.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[current.id]?'Update failed':''].filter(Boolean);
-            detail='<span class="setup-trade '+cls(current.score)+'">'+trade(current.score)+'</span><span>'+num(current.s.uniqueGovernors)+' governors · '+num(current.s.battles)+' reports</span><a href="'+pairURL(current.id)+'" target="_blank" rel="noopener noreferrer">Combat Lab ↗</a>';
+            detail='<span class="setup-trade '+cls(current.score)+'">'+trade(current.score)+'</span><span>'+num(current.s.uniqueGovernors)+' governors · '+num(current.s.battles)+' reports</span><span class="setup-data-quality">Data Quality: '+sampleBadge(current.s)+'</span><a href="'+pairURL(current.id)+'" target="_blank" rel="noopener noreferrer">Combat Lab ↗</a>';
             if(flags.length)detail+='<span class="setup-bad">'+esc(flags.join(' · '))+'</span>';
-          }else if(slot.id)detail='<span class="setup-bad">No verified snapshot for this pairing.</span>';
+          }else if(slot.id)detail='<span class="setup-bad">No verified snapshot for this pairing.</span><span class="setup-data-quality">Data Quality: '+sampleBadge(null)+'</span>';
           const qualityKey=t+':'+i+':'+slot.id;
           const qualityDetail=current?setupQualityHTML(current,qualityKey,openQuality.has(qualityKey)):'';
           const statsDetail=slot.id?setupCommanderStatsHTML(slot.id,t,qualityKey,openStats.has(qualityKey)):'';
@@ -1275,7 +1277,7 @@
       return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,large:setup.large};
     }
     function drawSetupPNG(model){
-      const W=1600,M=48,S=2,START_Y=316,ROW_GAP=12,GROUP_GAP=27,GROUP_HEAD=47,STAT_TOP=146,STAT_H=68,STAT_GAP=8;
+      const W=1600,M=48,S=2,START_Y=350,ROW_GAP=12,GROUP_GAP=27,GROUP_HEAD=47,STAT_TOP=170,STAT_H=68,STAT_GAP=8;
       const cardHeight=p=>STAT_TOP+Math.ceil(p.stats.length/3)*(STAT_H+STAT_GAP)-STAT_GAP+16;
       const rowHeights=g=>Array.from({length:Math.ceil(g.pairs.length/2)},(_,i)=>Math.max(...g.pairs.slice(i*2,i*2+2).map(cardHeight)));
       const groupHeight=g=>GROUP_HEAD+rowHeights(g).reduce((sum,h)=>sum+h+ROW_GAP,0)+GROUP_GAP;
@@ -1296,6 +1298,7 @@
       txt(model.groups.map(g=>g.pairs.length+' '+g.name).join('  ·  ')+(model.large?'  ·  Min. 250 governors':''),M,181,19,P.muted,550,'left',W-2*M);
       const KW=(W-2*M-24)/3;
       [['SELECTED MARCHES',model.total+' / '+model.total,P.text],['AVERAGE TRADE',trade(model.average),color(model.average)],['WEAKEST TRADE',trade(model.weakest),color(model.weakest)]].forEach((a,i)=>{const x=M+i*(KW+12);box(x,207,KW,83);txt(a[0],x+18,229,13,P.muted,750);txt(a[1],x+18,265,30,a[2],800);});
+      pngSampleLegend(c,M,318,15);
       let y=START_Y;
       for(const group of model.groups){
         txt(group.name.toUpperCase()+' · '+group.pairs.length+' '+(group.pairs.length===1?'MARCH':'MARCHES'),M,y+17,21,P.gold,800);
@@ -1309,9 +1312,12 @@
           txt(p.name,x+17,yy+43,22,P.text,740,'left',cw-175);
           txt(num(p.governors)+' governors  ·  '+num(p.reports)+' reports',x+17,yy+72,15,P.muted,550);
           txt('Snapshot: '+p.generated,x+17,yy+95,13,P.muted,520,'left',cw-34);
-          if(p.flags)txt(p.flags,x+cw-17,yy+72,12,P.gold,650,'right',Math.max(140,cw-340));
-          c.strokeStyle=P.stroke;c.lineWidth=1;c.beginPath();c.moveTo(x+17,yy+112);c.lineTo(x+cw-17,yy+112);c.stroke();
-          txt('Pair Stats',x+17,yy+129,16,P.text,750);
+          if(p.flags)txt(p.flags,x+cw-17,yy+95,12,P.gold,650,'right',Math.max(140,cw-340));
+          const tier=sampleTier({uniqueGovernors:p.governors});
+          txt('Data Quality:',x+17,yy+119,13,P.muted,650);
+          pngSampleBadge(c,x+119,yy+119,tier,undefined,13);
+          c.strokeStyle=P.stroke;c.lineWidth=1;c.beginPath();c.moveTo(x+17,yy+136);c.lineTo(x+cw-17,yy+136);c.stroke();
+          txt('Pair Stats',x+17,yy+153,16,P.text,750);
           const sw=(cw-34-2*STAT_GAP)/3;
           p.stats.forEach((stat,j)=>{
             const sx=x+17+(j%3)*(sw+STAT_GAP),sy=yy+STAT_TOP+Math.floor(j/3)*(STAT_H+STAT_GAP);

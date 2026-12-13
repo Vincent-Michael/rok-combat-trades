@@ -194,7 +194,7 @@
       </div>
       <div class="section-head"><h2>2. Your commander pairings</h2><div class="section-sub">Lock a march to keep it during optimization.</div></div>
       <div id="setupMarches"></div>
-      <div id="setupPairPicker" class="setup-picker" popover="auto" role="dialog" aria-labelledby="setupPickerTitle">
+      <div id="setupPairPicker" class="setup-picker" popover="manual" role="dialog" aria-labelledby="setupPickerTitle">
         <div class="sp-top"><div><strong id="setupPickerTitle">Select commander pairing</strong><small id="setupPickerSubtitle"></small></div><button type="button" class="sp-close" data-setup-picker-close aria-label="Close pairing selection">Close ×</button></div>
         <div class="sp-grid sp-head" aria-hidden="true"><span>Commander pairing</span><span>Trade %</span><span>Governors</span><span>Reports</span><span>Quality</span></div>
         <div class="sp-list" id="setupPickerRows"></div>
@@ -1276,6 +1276,7 @@
     }
     let activeLayer=layerFromHash(location.hash);
     function applyDashboardLayer(){
+      if(activeLayer!=='setup')closeSetupPicker();
       document.body.classList.toggle('layer-equipment',activeLayer==='equipment');document.body.classList.toggle('layer-setup',activeLayer==='setup');
       for(const node of document.querySelectorAll('[data-layer-only]'))node.hidden=node.dataset.layerOnly!==activeLayer;
       for(const nav of document.querySelectorAll('[data-layer-link]')){

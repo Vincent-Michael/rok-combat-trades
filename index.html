@@ -1261,6 +1261,13 @@
     $('setupUnlock').addEventListener('click',()=>{for(const t of SETUP_TYPES)for(const slot of setup.slots[t])slot.locked=false;saveSetup();setupSetMessage();renderSetup();});
     $('setupRefresh').addEventListener('click',async()=>{const b=$('setupRefresh');b.disabled=true;try{await refresh();}finally{b.disabled=false;renderSetup();}});
 
+    // Report the actual site-generated dates of the selected snapshots, not the export date.
+    function setupPngDataDate(pairs){
+      const times=pairs.map(p=>Number(p.s?.generatedAtMs)).filter(t=>Number.isFinite(t)&&t>0&&Number.isFinite(new Date(t).getTime()));
+      if(!times.length)return 'N/A';
+      const first=Math.min(...times),last=Math.max(...times);
+      return (first===last?simpleDate(first):simpleDate(first)+' – '+simpleDate(last))+(times.length<pairs.length?' · incomplete':'');
+    }
     function setupPngModel(){
       const sel=setupSelection(setupPairs()),total=setupTotal();
       if(sel.issues.length||!sel.pairs.length||sel.pairs.length!==total)return null;
@@ -1274,7 +1281,7 @@
         });
         return {name:cfg[t].name,average:pairs.reduce((n,p)=>n+p.score,0)/pairs.length,pairs};
       });
-      return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,large:setup.large};
+      return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,large:setup.large,dataDate:setupPngDataDate(sel.pairs)};
     }
     function drawSetupPNG(model){
       const W=1600,M=48,S=2,START_Y=350,ROW_GAP=12,GROUP_GAP=27,GROUP_HEAD=47,STAT_TOP=170,STAT_H=68,STAT_GAP=8;
@@ -1294,6 +1301,7 @@
       c.save();c.translate(M+1,31);c.beginPath();c.moveTo(30,8);c.lineTo(50,16);c.lineTo(50,31);c.quadraticCurveTo(50,44,30,55);c.quadraticCurveTo(10,44,10,31);c.lineTo(10,16);c.closePath();c.fillStyle=P.bg;c.fill();c.strokeStyle=P.gold;c.lineWidth=2;c.stroke();c.strokeStyle='#d4ab65';c.lineWidth=4;c.lineCap='round';for(const [x,y] of [[20,33],[27,27],[34,30],[41,19]]){c.beginPath();c.moveTo(x,39);c.lineTo(x,y);c.stroke();}c.restore();
       txt('ROK COMBAT LAB',M+80,48,18,P.gold,800);txt('MARCH SETUP OPTIMIZER',M+80,76,15,P.muted,700);
       txt(model.mode.toUpperCase(),W-M,53,18,P.gold,750,'right');
+      txt('Data Date: '+(model.dataDate||'N/A'),W-M,80,16,P.muted,650,'right',W-M-550);
       txt('Your march setup',M,139,39,P.text,790);
       txt(model.groups.map(g=>g.pairs.length+' '+g.name).join('  ·  ')+(model.large?'  ·  Min. 250 governors':''),M,181,19,P.muted,550,'left',W-2*M);
       const KW=(W-2*M-24)/3;

@@ -1078,7 +1078,7 @@
             const selected=p.id===slot.id,conflict=p.ids.some(id=>other.has(id)),eligible=setupEligible(p);
             if(!selected&&(conflict||!eligible))continue;
             if(!conflict&&eligible)available++;
-            opts+='<option value="'+esc(p.id)+'"'+(selected?' selected':'')+'>'+esc(pairName(p.id))+' · '+trade(p.score)+(conflict?' · In use':!eligible?' · Filtered':'')+'</option>';
+            opts+='<option value="'+esc(p.id)+'"'+(selected?' selected':'')+'>'+esc(pairName(p.id))+' · '+trade(p.score)+' · '+num(p.s.uniqueGovernors)+' governors · '+num(p.s.battles)+' reports'+(conflict?' · In use':!eligible?' · Filtered':'')+'</option>';
           }
           let detail=available?'<span>'+available+' eligible pairing(s)</span>':'<span class="setup-bad">No eligible pairings available. Change other marches or filters.</span>';
           if(current){

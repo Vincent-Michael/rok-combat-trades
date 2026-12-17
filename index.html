@@ -1631,6 +1631,9 @@
         txt(s[2],x+18,226,14,P.sub,560,'left',KW-34);
       });
       const TOP_T=271,TOP_Y=294,TOP_H=493,LEFT=M,RIGHT=M+COL+G;
+      const TABLE_TITLE=814,TABLE_Y=837,TABLE_H=472,HEADER_H=40,DATA_FROM=TABLE_Y+HEADER_H,DATA_BOTTOM=TABLE_Y+TABLE_H-12;
+      // The trend spans both rows in the right column; the detailed statistics table is website-only.
+      const TREND_H=TABLE_Y+TABLE_H-TOP_Y;
       // LEFT: latest Trade % for every visible pairing.
       const rankingMax=tradeAxisMax(items);
       heading('Trade Efficiency Ranking',LEFT,TOP_T,items.length+' pairings · latest '+MODE_ADJ+' snapshot');
@@ -1662,35 +1665,35 @@
       // RIGHT: actual selected historic observations, never generated/synthetic days.
       const model=historyView(type),series=model.series.filter(s=>s.points.length),metric=model.metric;
       heading('Trade Efficiency — Last '+state.trendDays+' Days',RIGHT,TOP_T,series.length+' selected · '+(metric==='trade'?'Trade %':'Change Δ pp'));
-      box(RIGHT,TOP_Y,COL,TOP_H,15,P.chart);
+      box(RIGHT,TOP_Y,COL,TREND_H,15,P.chart);
       if(!series.length){
         txt('No selected pairings have verified history for this period.',RIGHT+40,TOP_Y+100,19,P.sub,590);
         txt('Select pairings on the website to show trend lines.',RIGHT+40,TOP_Y+135,16,P.muted,520);
       }else{
         const bounds=historyBounds(series,metric,state.trendScale),allPts=series.flatMap(s=>s.points);
         const first=Math.min(...allPts.map(p=>p.time)),last=Math.max(...allPts.map(p=>p.time));
-        txt(series.length+' pairings · '+new Set(allPts.map(p=>p.time)).size+' site generations · '+historyDate(first)+'–'+historyDate(last)+' UTC',RIGHT+24,TOP_Y+27,15,P.sub,600,'left',COL-48);
+        txt(series.length+' pairings · '+new Set(allPts.map(p=>p.time)).size+' site generations · '+historyDate(first)+'–'+historyDate(last)+' UTC',RIGHT+24,TOP_Y+32,19,P.sub,600,'left',COL-48);
         // Reserve legend and footer space before sizing the plot (all selected series).
-        const legendRows=Math.ceil(series.length/2),LEG_H=21,footerY=TOP_Y+TOP_H-15;
-        const legendLastY=footerY-25,legendGap=48;
-        const y1=TOP_Y+64,y2=Math.min(TOP_Y+253,legendLastY-(legendRows-1)*LEG_H-legendGap);
-        const x1=RIGHT+84,x2=RIGHT+COL-35,pw=x2-x1,ph=y2-y1;
+        const legendRows=Math.ceil(series.length/2),LEG_H=28,footerY=TOP_Y+TREND_H-20;
+        const legendLastY=footerY-33,legendGap=70;
+        const y1=TOP_Y+72,y2=legendLastY-(legendRows-1)*LEG_H-legendGap;
+        const x1=RIGHT+100,x2=RIGHT+COL-42,pw=x2-x1,ph=y2-y1;
         const LEG_TOP=y2+legendGap,LEG_COL=(COL-48)/2;
         const mapX=tm=>x1+(tm-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
         const mapY=v=>y1+(bounds.ymax-v)/(bounds.ymax-bounds.ymin)*ph;
-        for(const v of historyYTicks(bounds,metric,4)){
+        for(const v of historyYTicks(bounds,metric,6)){
           const py=mapY(v);
           stroke(x1,py,x2,py,'#455974',1);
-          txt((Math.abs(v)<.00001?0:v).toFixed(bounds.ymax-bounds.ymin<2?2:bounds.ymax-bounds.ymin<10?1:0)+(metric==='trade'?'%':''),x1-11,py,12,P.muted,540,'right');
+          txt((Math.abs(v)<.00001?0:v).toFixed(bounds.ymax-bounds.ymin<2?2:bounds.ymax-bounds.ymin<10?1:0)+(metric==='trade'?'%':''),x1-15,py,17,P.sub,600,'right');
         }
-        for(let i=0;i<=4;i++){
-          const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/4,px=mapX(tm);
+        for(let i=0;i<=5;i++){
+          const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/5,px=mapX(tm);
           c.save();c.setLineDash([3,5]);stroke(px,y1,px,y2,'#364c66',1);c.restore();
-          txt(historyDate(tm),px,y2+23,12,P.muted,550,'center');
+          txt(historyDate(tm),px,y2+27,17,P.sub,600,'center');
         }
         const baseline=metric==='trade'?100:0;
         if(baseline>=bounds.ymin&&baseline<=bounds.ymax){
-          const py=mapY(baseline);c.save();c.setLineDash([7,5]);stroke(x1,py,x2,py,'#f1f5fa',1.7);c.restore();
+          const py=mapY(baseline);c.save();c.setLineDash([7,5]);stroke(x1,py,x2,py,'#f1f5fa',2.2);c.restore();
         }
         c.save();c.beginPath();c.rect(x1,y1,pw,ph);c.clip();
         series.forEach(s=>{
@@ -1701,10 +1704,10 @@
             if(prev!==null&&p.time-prev<=36*60*60*1000)c.lineTo(xx,yy);else c.moveTo(xx,yy);
             prev=p.time;
           });
-          c.strokeStyle=s.color;c.lineWidth=series.length===1?3.7:2.3;c.stroke();c.restore();
+          c.strokeStyle=s.color;c.lineWidth=series.length===1?4.5:3.1;c.stroke();c.restore();
           s.points.forEach(p=>{
             const v=metric==='delta'?p.trade-s.baseline:p.trade;
-            c.beginPath();c.arc(mapX(p.time),mapY(v),series.length===1?4:3,0,Math.PI*2);c.fillStyle=s.color;c.fill();
+            c.beginPath();c.arc(mapX(p.time),mapY(v),series.length===1?5:3.7,0,Math.PI*2);c.fillStyle=s.color;c.fill();
           });
         });
         c.restore();
@@ -1712,16 +1715,15 @@
         series.forEach((s,i)=>{
           const x=RIGHT+24+(i%2)*LEG_COL,y=LEG_TOP+Math.floor(i/2)*LEG_H,latest=s.points[s.points.length-1];
           c.save();c.setLineDash(s.dash?s.dash.split(' ').map(Number):[]);
-          stroke(x,y,x+19,y,s.color,2.6);c.restore();
-          txt(s.name,x+27,y,14,P.text,550,'left',LEG_COL-197);
+          stroke(x,y,x+28,y,s.color,3.2);c.restore();
+          txt(s.name,x+38,y,18,P.text,600,'left',LEG_COL-250);
           const legendValue=metric==='delta'?deltaText(latest.trade-s.baseline)+' pp':trade(latest.trade);
-          txt(legendValue,x+LEG_COL-13,y,14,P.sub,680,'right',108);
-          pngSampleBadge(c,x+LEG_COL-158,y,sampleTier({uniqueGovernors:latest.governors}),undefined,10);
+          txt(legendValue,x+LEG_COL-13,y,18,P.text,700,'right',105);
+          pngSampleBadge(c,x+LEG_COL-200,y,sampleTier({uniqueGovernors:latest.governors}),undefined,13);
         });
-        txt('Site-generated data only · Missing periods are not interpolated',RIGHT+23,footerY,11,P.muted,520);
+        txt('Site-generated data only · Missing periods are not interpolated',RIGHT+23,footerY,14,P.sub,550);
       }
-      // LOWER ROW: two compact, complete tables with every visible row.
-      const TABLE_TITLE=814,TABLE_Y=837,TABLE_H=472,HEADER_H=40,DATA_FROM=TABLE_Y+HEADER_H,DATA_BOTTOM=TABLE_Y+TABLE_H-12;
+      // LOWER LEFT: complete ranking table; the right column is reserved for trend history.
       const rowH=Math.min(28,(DATA_BOTTOM-DATA_FROM)/Math.max(items.length,1));
       heading('Trade Ranking & Battle Reports',LEFT,TABLE_TITLE,'Δ pp vs earlier distinct '+MODE_SHORT+' snapshot');
       box(LEFT,TABLE_Y,COL,TABLE_H,14,P.panel);
@@ -1738,18 +1740,6 @@
         txt(r.s?num(r.s.battles):'N/A',rx[4],yy,14,P.text,570,'right',165);
         txt(sampleTier(r.s)==='unknown'?'N/A':num(r.s.uniqueGovernors),rx[5],yy,14,P.text,570,'right',160);
         pngSampleBadge(c,rx[6],yy,sampleTier(r.s),undefined,11);
-      });
-      heading('Detailed Combat Statistics',RIGHT,TABLE_TITLE,'KP gained / lost · DPS / SPS / TPS');
-      box(RIGHT,TABLE_Y,COL,TABLE_H,14,P.panel);
-      box(RIGHT,TABLE_Y,COL,HEADER_H,11,'#1c2c41',null);
-      const mx=[RIGHT+20,RIGHT+COL-565,RIGHT+COL-425,RIGHT+COL-290,RIGHT+COL-155,RIGHT+COL-20];
-      ['Commander Pairing','KP Gained','KP Lost','DPS','SPS','TPS'].forEach((label,i)=>txt(label,mx[i],TABLE_Y+20,13,P.sub,790,i===0?'left':'right'));
-      items.forEach((r,i)=>{
-        const yy=DATA_FROM+(i+.5)*rowH,s=r.s;
-        if(i%2)box(RIGHT+8,DATA_FROM+i*rowH,COL-16,rowH,0,'#ffffff07',null);
-        txt(pairName(r.id),mx[0],yy,14,P.text,590,'left',650);
-        const vals=s?[kp(s.killPointsGained),kp(s.killPointsLost),three(s.dps),three(s.sps),three(s.tps)]:['N/A','N/A','N/A','N/A','N/A'];
-        vals.forEach((val,j)=>txt(val,mx[j+1],yy,14,P.sub,570,'right',134));
       });
       // Key findings and attribution, fitted to the bottom of the landscape image.
       txt('KEY FINDINGS',M,1341,19,P.gold,780);

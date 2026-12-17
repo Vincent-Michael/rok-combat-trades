@@ -1670,7 +1670,12 @@
         const bounds=historyBounds(series,metric,state.trendScale),allPts=series.flatMap(s=>s.points);
         const first=Math.min(...allPts.map(p=>p.time)),last=Math.max(...allPts.map(p=>p.time));
         txt(series.length+' pairings · '+new Set(allPts.map(p=>p.time)).size+' site generations · '+historyDate(first)+'–'+historyDate(last)+' UTC',RIGHT+24,TOP_Y+27,15,P.sub,600,'left',COL-48);
-        const x1=RIGHT+84,x2=RIGHT+COL-35,y1=TOP_Y+64,y2=TOP_Y+253,pw=x2-x1,ph=y2-y1;
+        // Reserve legend and footer space before sizing the plot (all selected series).
+        const legendRows=Math.ceil(series.length/2),LEG_H=21,footerY=TOP_Y+TOP_H-15;
+        const legendLastY=footerY-25,legendGap=48;
+        const y1=TOP_Y+64,y2=Math.min(TOP_Y+253,legendLastY-(legendRows-1)*LEG_H-legendGap);
+        const x1=RIGHT+84,x2=RIGHT+COL-35,pw=x2-x1,ph=y2-y1;
+        const LEG_TOP=y2+legendGap,LEG_COL=(COL-48)/2;
         const mapX=tm=>x1+(tm-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
         const mapY=v=>y1+(bounds.ymax-v)/(bounds.ymax-bounds.ymin)*ph;
         for(const v of historyYTicks(bounds,metric,4)){
@@ -1687,29 +1692,33 @@
         if(baseline>=bounds.ymin&&baseline<=bounds.ymax){
           const py=mapY(baseline);c.save();c.setLineDash([7,5]);stroke(x1,py,x2,py,'#f1f5fa',1.7);c.restore();
         }
+        c.save();c.beginPath();c.rect(x1,y1,pw,ph);c.clip();
         series.forEach(s=>{
+          c.save();c.setLineDash(s.dash?s.dash.split(' ').map(Number):[]);
           c.beginPath();let prev=null;
           s.points.forEach(p=>{
             const val=metric==='delta'?p.trade-s.baseline:p.trade,xx=mapX(p.time),yy=mapY(val);
             if(prev!==null&&p.time-prev<=36*60*60*1000)c.lineTo(xx,yy);else c.moveTo(xx,yy);
             prev=p.time;
           });
-          c.strokeStyle=s.color;c.lineWidth=series.length===1?3.7:2.3;c.stroke();
+          c.strokeStyle=s.color;c.lineWidth=series.length===1?3.7:2.3;c.stroke();c.restore();
           s.points.forEach(p=>{
             const v=metric==='delta'?p.trade-s.baseline:p.trade;
             c.beginPath();c.arc(mapX(p.time),mapY(v),series.length===1?4:3,0,Math.PI*2);c.fillStyle=s.color;c.fill();
           });
         });
-        // Legend: two columns, each item includes the actual latest verified %.
-        const LEG_TOP=TOP_Y+306,LEG_COL=(COL-48)/2,LEG_H=23;
+        c.restore();
+        // Keep legend swatches consistent with chart lines; show the selected metric.
         series.forEach((s,i)=>{
           const x=RIGHT+24+(i%2)*LEG_COL,y=LEG_TOP+Math.floor(i/2)*LEG_H,latest=s.points[s.points.length-1];
-          smallLegendDot(x,y,s.color);
+          c.save();c.setLineDash(s.dash?s.dash.split(' ').map(Number):[]);
+          stroke(x,y,x+19,y,s.color,2.6);c.restore();
           txt(s.name,x+27,y,14,P.text,550,'left',LEG_COL-197);
-          txt(trade(latest.trade),x+LEG_COL-13,y,14,P.sub,680,'right',108);
+          const legendValue=metric==='delta'?deltaText(latest.trade-s.baseline)+' pp':trade(latest.trade);
+          txt(legendValue,x+LEG_COL-13,y,14,P.sub,680,'right',108);
           pngSampleBadge(c,x+LEG_COL-158,y,sampleTier({uniqueGovernors:latest.governors}),undefined,10);
         });
-        txt('Site-generated data only · Missing periods are not interpolated',RIGHT+23,TOP_Y+TOP_H-15,11,P.muted,520);
+        txt('Site-generated data only · Missing periods are not interpolated',RIGHT+23,footerY,11,P.muted,520);
       }
       // LOWER ROW: two compact, complete tables with every visible row.
       const TABLE_TITLE=814,TABLE_Y=837,TABLE_H=472,HEADER_H=40,DATA_FROM=TABLE_Y+HEADER_H,DATA_BOTTOM=TABLE_Y+TABLE_H-12;

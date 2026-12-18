@@ -84,6 +84,7 @@
     .trend-picker{background:#121d2c;border:1px solid var(--stroke);border-radius:14px;padding:16px 21px 12px;margin:0 0 15px}.trend-picker-head,.trend-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 11px}.trend-picker-head h3,.trend-chart-head h3{margin:0;font-size:14px;font-weight:750;color:var(--text)}.trend-picker-actions{display:flex;gap:7px;flex-wrap:wrap}.trend-picker .trend-legend{margin-bottom:0}.trend-picker .trend-hint{margin-bottom:8px}.trend-chart-head{padding-bottom:10px;border-bottom:1px solid #344258;margin-bottom:12px}.trend-chart-head h3{color:var(--gold)}@media(max-width:610px){.trend-picker{padding:12px}.trend-picker-actions{width:100%}.trend-picker-actions button{flex:1}}
     .trend-chart-wrap{position:relative;min-width:0}.trend-point-popup[hidden]{display:none!important}.trend-point-popup{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:min(300px,calc(100% - 12px));padding:12px 14px;border:1px solid #c39e64;background:#101b2a;color:#ecf0f6;border-radius:9px;box-shadow:0 6px 25px #0009;font-size:12px;line-height:1.45}.trend-point-popup b{display:block;color:#f1bf6b;font-size:13px;margin-bottom:3px}.trend-point-popup .point-popup-date{color:#a1aec2;font-size:10px;margin-bottom:8px}.trend-point-popup .point-popup-row{display:flex;justify-content:space-between;gap:15px;margin-top:3px}.trend-point-popup strong{font-variant-numeric:tabular-nums}.trend-point-popup .pos{color:#79e5a0}.trend-point-popup .neg{color:#f87171}.trend-plot [data-trend-point]{pointer-events:all}.trend-plot .trend-line{pointer-events:none}
     .trend-readability-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.trend-readability-controls label{font-size:11px;color:var(--muted);font-weight:650}.trend-readability-controls .trend-select{min-height:34px;padding:5px 9px;font-size:11px;max-width:230px}.trend-readability-controls .action{min-height:34px;padding:6px 9px;font-size:11px}.trend-readability-controls .action:disabled{cursor:default}.trend-interaction-hint{margin:0 0 11px;color:var(--muted);font-size:11px}.trend-plot{min-width:920px}.trend-plot [data-trend-series]{transition:opacity .15s}.trend-plot .trend-dim{opacity:.16}.trend-plot .trend-line.trend-focused{stroke-width:3.8}.trend-plot .trend-series-label{cursor:pointer}.trend-plot .trend-series-label rect{fill:#1e3046;stroke:#35475e;stroke-width:.7}.trend-plot .trend-series-label:hover rect,.trend-plot .trend-series-label.trend-focused rect,.trend-plot .trend-series-label:focus-visible rect{stroke:#f1bf6b;stroke-width:1.6;fill:#283e55}.trend-plot .trend-series-label:focus-visible{outline:none}.trend-key .trend-swatch-svg{flex:none;width:25px;height:10px}.trend-key.trend-key-focused{border-color:#e0bb80;background:#2c3949}@media(max-width:680px){.trend-readability-controls{width:100%;gap:5px}.trend-readability-controls .trend-select{max-width:100%;flex:1;min-width:120px}.trend-plot{min-width:920px}}
+    .trend-zoom-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}.trend-zoom-label{font-size:11px;color:var(--muted);font-weight:700;margin-right:3px}.trend-zoom-controls .action{min-height:34px;padding:5px 12px;justify-content:center;flex:none;font-size:13px}.trend-zoom-controls .action:disabled{cursor:default;opacity:.38}.trend-zoom-controls #trendZoomValue{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:37px;text-align:center}.trend-zoom-controls #trendZoomReset{font-size:11px}.trend-plot{min-width:1040px}@media(max-width:680px){.trend-plot{min-width:1040px}.trend-zoom-controls .action{padding:5px 10px}}
     .trend-plot [data-trend-point]{cursor:pointer}.trend-plot [data-trend-point].trend-point-hover{r:8;stroke:#ffffff;stroke-width:2.2;opacity:1}.trend-plot [data-trend-point][aria-pressed="true"]{r:8;stroke:#fff;stroke-width:2.5;opacity:1}.trend-plot.trend-point-near{cursor:pointer}.trend-plot .trend-line{pointer-events:none}
       .window-mode{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px;border:1px solid var(--stroke);border-radius:12px;background:#172333}.window-mode-label{font-size:12px;color:var(--muted);font-weight:700}.window-mode-buttons{display:flex;gap:6px;flex:0 1 420px}.window-mode-buttons button{flex:1;min-width:0;padding:11px 12px;border:1px solid #48536a;border-radius:8px;background:#101b29;color:#dce7f5;font-weight:750;cursor:pointer;white-space:nowrap}.window-mode-buttons button[aria-pressed="true"]{background:#d6a960;border-color:#ebc17d;color:#122031}.window-mode-buttons button:focus-visible{outline:2px solid #ebc17d;outline-offset:3px}@media(max-width:540px){.window-mode{gap:8px}.window-mode-buttons{flex-basis:100%}.window-mode-buttons button{padding:10px 5px;font-size:12px}}
     .rank-group{display:inline-grid;grid-template-columns:22px 33px;gap:4px;align-items:center;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}.chart-name .rank-group{margin-right:8px}.rank-value{color:#9fb0c9}.rank-change{font-size:11px;text-align:left}.rank-change.pos{color:var(--green)}.rank-change.neg{color:var(--red)}.rank-change.neutral{color:var(--muted2)}.ranknum{white-space:nowrap}
@@ -171,7 +172,7 @@
           <div class="trend-legend" id="trendLegend" role="group" aria-label="Select pairings to display"></div>
         </div>
         <div class="trend-card">
-          <div class="trend-chart-head"><div><h3>Trade Efficiency Chart</h3><span class="section-sub" id="trendAxisInfo">Trade % · up to 200%</span></div><div class="trend-readability-controls"><label for="trendScale">Scale</label><select class="trend-select" id="trendScale" aria-label="Trade chart vertical scale"><option value="fit" selected>Auto zoom · selected pairs</option><option value="full">Full range (200% minimum)</option></select><label for="trendFocus">Focus</label><select class="trend-select" id="trendFocus" aria-label="Highlight commander pairing"><option value="">All pairs</option></select><button class="action" id="trendFocusReset" type="button" disabled>Reset focus</button></div></div><p class="trend-interaction-hint">Hover a selected pairing or click a name at the right of the chart to highlight its line. Click a data point or near it for Trade % and Δ pp.</p>
+          <div class="trend-chart-head"><div><h3>Trade Efficiency Chart</h3><span class="section-sub" id="trendAxisInfo">Trade % · up to 200%</span></div><div class="trend-readability-controls"><label for="trendScale">Scale</label><select class="trend-select" id="trendScale" aria-label="Trade chart vertical scale"><option value="fit" selected>Auto zoom · selected pairs</option><option value="focus">Focus zoom · highlighted pair</option><option value="full">Full range (200% minimum)</option></select><label for="trendFocus">Focus</label><select class="trend-select" id="trendFocus" aria-label="Highlight commander pairing"><option value="">All pairs</option></select><button class="action" id="trendFocusReset" type="button" disabled>Reset focus</button></div></div><div class="trend-zoom-controls" role="group" aria-label="Vertical chart zoom"><span class="trend-zoom-label">Y-axis zoom</span><button type="button" class="action" id="trendZoomOut" aria-label="Zoom out" title="Zoom out">−</button><strong id="trendZoomValue" aria-live="polite">1×</strong><button type="button" class="action" id="trendZoomIn" aria-label="Zoom in" title="Zoom in">+</button><button type="button" class="action" id="trendPanDown" aria-label="Move zoom window down" title="Move zoom window down">↓</button><button type="button" class="action" id="trendPanUp" aria-label="Move zoom window up" title="Move zoom window up">↑</button><button type="button" class="action" id="trendZoomReset">Reset zoom</button></div><p class="trend-interaction-hint">Choose a focus (or click a line label), use +/− to zoom and ↑/↓ to move the visible range. Click a data point for Trade % and Δ pp.</p>
           <div class="trend-summary" id="trendSummary" role="status">Loading 7-day trade history from GitHub…</div>
           <div class="trend-chart-wrap" id="trendChartWrap"><div class="trend-scroller" id="trendGraphic"><div class="empty">Loading recorded site snapshots…</div></div><div class="trend-point-popup" id="trendPointPopup" hidden role="status"></div></div>
           <p class="trend-foot" id="trendFoot">7-day rolling window · 7-day Open Field snapshots. Each point comes from RoK Battles site generations recorded in GitHub.</p>
@@ -437,41 +438,83 @@
       const series=explicit===null?all:all.filter(s=>selected.has(s.id));
       return{series,all,metric:state.trendMetric};
     }
-        function historyBounds(series,metric,scale='full'){
-      const points=series.flatMap(s=>s.points.map(p=>({time:p.time,value:metric==='delta'?p.trade-s.baseline:p.trade})));
+    function niceHistoryStep(rough){
+      const mag=Math.pow(10,Math.floor(Math.log10(Math.max(rough,1e-8))));
+      return ([1,2,2.5,5,10].find(v=>v*mag>=rough-1e-12)||10)*mag;
+    }
+    function historyValue(s,p,metric){return metric==='delta'?p.trade-s.baseline:p.trade;}
+    function historyBounds(series,metric,scale='full',focus='',zoom={factor:1,center:null}){
+      const points=series.flatMap(s=>s.points.map(p=>({time:p.time,value:historyValue(s,p,metric)})));
       if(!points.length)return null;
-      const times=points.map(p=>p.time),values=points.map(p=>p.value);
-      const rawMin=Math.min(...values),rawMax=Math.max(...values);
-      // Zoom the y-axis for small trade and delta-pp changes instead of hiding them in 5pp increments.
-      const minSpread=metric==='delta'?.25:series.length===1?.7:6;
-      const spread=Math.max(rawMax-rawMin,minSpread),pad=spread*.16;
-      const rough=(spread+2*pad)/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(rough,1e-6))));
-      const tick=([1,2,2.5,5,10].find(v=>v*mag>=rough)||10)*mag;
+      const focused=series.find(s=>s.id===focus&&s.points.length);
+      const axisValues=scale==='focus'&&focused?focused.points.map(p=>historyValue(focused,p,metric)):points.map(p=>p.value);
+      const rawMin=Math.min(...axisValues),rawMax=Math.max(...axisValues);
+      // Fit to the actual observations; a flat line still has a useful 0.10 pp window.
+      const rawSpread=rawMax-rawMin,spread=Math.max(rawSpread,.10),pad=spread*.12+(spread-rawSpread)/2;
+      const tick=niceHistoryStep((spread+spread*.24)/6);
       let ymin=Math.floor((rawMin-pad)/tick)*tick,ymax=Math.ceil((rawMax+pad)/tick)*tick;
-      if(metric==='delta'){ymin=Math.min(ymin,0);ymax=Math.max(ymax,0);}
-      if(ymax-ymin<tick){ymin-=tick;ymax+=tick;}
-      // Use consistent 25-point trade ticks with a 200% top, expanding only for actual outliers.
+      if(metric==='delta'&&scale!=='focus'){ymin=Math.min(ymin,0);ymax=Math.max(ymax,0);}
       if(metric==='trade'&&scale==='full'){
-        ymin=Math.min(75,Math.floor((rawMin-pad)/25)*25);
-        ymin=Math.max(0,ymin);
+        ymin=Math.max(0,Math.min(75,Math.floor((rawMin-pad)/25)*25));
         ymax=Math.max(200,Math.ceil(rawMax/25)*25);
       }
-      if(metric==='trade'&&scale==='fit')ymin=Math.max(0,ymin);
-      let xmin=Math.min(...times),xmax=Math.max(...times);
-      const xpad=Math.max((xmax-xmin)*.035,6*60*60*1000);
+      if(metric==='trade')ymin=Math.max(0,ymin);
+      if(ymax<=ymin)ymax=ymin+tick;
+      const baseMin=ymin,baseMax=ymax,baseSpan=baseMax-baseMin;
+      const factor=[1,2,4,8,16].includes(zoom.factor)?zoom.factor:1;
+      const visibleSpan=baseSpan/factor;
+      const ordered=axisValues.slice().sort((a,b)=>a-b);
+      const focusCenter=focused?(Math.min(...focused.points.map(p=>historyValue(focused,p,metric)))+Math.max(...focused.points.map(p=>historyValue(focused,p,metric))))/2:ordered[Math.floor(ordered.length/2)];
+      const center=Math.max(baseMin+visibleSpan/2,Math.min(baseMax-visibleSpan/2,Number.isFinite(zoom.center)?zoom.center:focusCenter));
+      if(factor>1){ymin=center-visibleSpan/2;ymax=center+visibleSpan/2;}
+      let xmin=Math.min(...points.map(p=>p.time)),xmax=Math.max(...points.map(p=>p.time));
+      const xpad=Math.max((xmax-xmin)*.035,60*60*1000);
       xmin-=xpad;xmax+=xpad;
-      return{xmin,xmax,ymin,ymax,points,scale};
+      return{xmin,xmax,ymin,ymax,baseMin,baseMax,center,factor,points,scale,focus:scale==='focus'&&focused?focused.id:''};
     }
-    function historyYTicks(bounds,metric,divisions=5){
-      if(metric!=='trade'||bounds.scale==='fit')return Array.from({length:divisions+1},(_,i)=>bounds.ymin+(bounds.ymax-bounds.ymin)*i/divisions);
-      const step=Math.max(25,Math.ceil((bounds.ymax-bounds.ymin)/250)*25);
-      const ticks=[bounds.ymin];for(let v=Math.ceil((bounds.ymin+1)/step)*step;v<bounds.ymax;v+=step)ticks.push(v);
-      ticks.push(bounds.ymax);return ticks;
+    function historyTickStep(bounds,metric,divisions=6){
+      return metric==='trade'&&bounds.scale==='full'&&bounds.factor===1?Math.max(25,Math.ceil((bounds.ymax-bounds.ymin)/250)*25):niceHistoryStep((bounds.ymax-bounds.ymin)/divisions);
     }
+    function historyYTicks(bounds,metric,divisions=6){
+      const step=historyTickStep(bounds,metric,divisions),start=Math.ceil((bounds.ymin-1e-10)/step),end=Math.floor((bounds.ymax+1e-10)/step);
+      const ticks=[];for(let i=start;i<=end;i++)ticks.push(i*step);
+      return ticks.length>=2?ticks:[bounds.ymin,bounds.ymax];
+    }
+    function formatHistoryY(v,bounds,metric,divisions=6){
+      const step=historyTickStep(bounds,metric,divisions);let digits=0;
+      while(digits<6&&Math.abs(step*10**digits-Math.round(step*10**digits))>1e-7)digits++;
+      return (Math.abs(v)<.5*10**(-digits)?0:v).toFixed(digits)+(metric==='trade'?'%':'');
+    }
+    function historyRangeLabel(bounds,metric){
+      const span=bounds.ymax-bounds.ymin,digits=Math.min(6,Math.max(2,Math.ceil(-Math.log10(span))+2));
+      return bounds.ymin.toFixed(digits)+'–'+bounds.ymax.toFixed(digits)+(metric==='trade'?'%':' pp');
+    }
+    function historyTimeTicks(bounds){
+      const hour=3600000,span=bounds.xmax-bounds.xmin,interval=[.25,.5,1,2,3,4,6,12,24,48,72,120,168,336].map(h=>h*hour).find(ms=>ms>=span/6)||Math.ceil(span/(6*24*hour))*24*hour;
+      const times=[];for(let tm=Math.ceil(bounds.xmin/interval)*interval;tm<=bounds.xmax;tm+=interval)times.push(tm);
+      return times;
+    }
+    function historyTimeLabel(tm,bounds){
+      return bounds.xmax-bounds.xmin<=48*3600000?new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(new Date(tm)):historyDate(tm);
+    }
+    function trendValueVisible(v,b){return v>=b.ymin-1e-9&&v<=b.ymax+1e-9;}
     const trendPointSelection={inf:null,cav:null,arch:null};
     let renderedTrendSeries=[];
     let hoveredTrendPoint=null;
     const trendFocusPair={inf:'',cav:'',arch:''};let trendHoverPair='';
+    const trendZoom={inf:{factor:1,center:null},cav:{factor:1,center:null},arch:{factor:1,center:null}};
+    function resetTrendZoom(){trendZoom[state.active]={factor:1,center:null};}
+    function trendChartBounds(series,metric,type=state.active){return historyBounds(series,metric,state.trendScale,trendFocusPair[type],trendZoom[type]);}
+    function changeTrendZoom(direction){
+      const zoom=trendZoom[state.active],next=Math.max(1,Math.min(16,zoom.factor*(direction>0?2:.5)));
+      if(next===1)resetTrendZoom();else zoom.factor=next;
+      renderTrend();
+    }
+    function panTrendZoom(direction){
+      const bounds=trendChartBounds(renderedTrendSeries,state.trendMetric);if(!bounds||bounds.factor===1)return;
+      const span=bounds.ymax-bounds.ymin,center=bounds.center+direction*span*.65;
+      trendZoom[state.active].center=Math.max(bounds.baseMin+span/2,Math.min(bounds.baseMax-span/2,center));renderTrend();
+    }
     // Place endpoint labels in sorted order with a minimum spacing, without modifying real data positions.
     function trendLabelPositions(entries,min,max,requestedGap=29){
       if(!entries.length)return [];
@@ -498,8 +541,8 @@
       const type=state.active;
       trendFocusPair[type]=renderedTrendSeries.some(s=>s.id===id)?id:'';
       trendHoverPair='';trendPointSelection[type]=null;
-      $('trendFocus').value=trendFocusPair[type];
-      renderTrendPoint(renderedTrendSeries);
+      $('trendFocus').value=trendFocusPair[type];trendZoom[type].center=null;
+      if(state.trendScale==='focus'||trendZoom[type].factor>1)renderTrend();else renderTrendPoint(renderedTrendSeries);
     }
     function trendPointDetails(series,id,time){
       const s=series.find(v=>v.id===id);if(!s)return null;
@@ -530,7 +573,7 @@
         const {s,point,step,net}=d,pp=v=>v===null?'N/A':deltaText(v)+' pp';
         popup.innerHTML='<b>'+esc(s.name)+'</b><div class="point-popup-date">'+esc(historyStamp(point.time))+'</div><div class="point-popup-row"><span>Trade Efficiency</span><strong>'+trade(point.trade)+'</strong></div><div class="point-popup-row"><span>Δ vs previous</span><strong class="'+deltaCls(step)+'">'+pp(step)+'</strong></div><div class="point-popup-row"><span>Δ since first</span><strong class="'+deltaCls(net)+'">'+pp(net)+'</strong></div>';
         popup.hidden=false;positionTrendPopup(anchor);
-      }else popup.hidden=true;
+      }else {popup.hidden=true;if(!anchor)trendPointSelection[type]=null;}
       applyTrendFocus();
     }
     function selectTrendPoint(target){
@@ -554,13 +597,18 @@
       const selectedCount=all.filter(s=>selectedIds.has(s.id)).length;
       const active=series.filter(s=>s.points.length);
       renderedTrendSeries=active;trendHoverPair='';
-      if(!active.some(s=>s.id===trendFocusPair[type]))trendFocusPair[type]='';
-      $('trendScale').value=state.trendScale;$('trendScale').disabled=metric!=='trade';
+      if(!active.some(s=>s.id===trendFocusPair[type])){if(trendFocusPair[type])trendZoom[type].center=null;trendFocusPair[type]='';}
+      $('trendScale').value=state.trendScale;$('trendScale').querySelector('[value="full"]').disabled=metric!=='trade';
       $('trendFocus').innerHTML='<option value="">All pairs</option>'+active.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
       $('trendFocus').value=trendFocusPair[type];$('trendFocus').disabled=!active.length;
-      const allPoints=active.flatMap(s=>s.points),bounds=historyBounds(active,metric,state.trendScale);
+      const allPoints=active.flatMap(s=>s.points),bounds=trendChartBounds(active,metric,type),zoom=trendZoom[type];
       const status=$('trendSummary'),svgRoot=$('trendGraphic'),legend=$('trendLegend'),foot=$('trendFoot');
-      $('trendAxisInfo').textContent=metric==='trade'?(state.trendScale==='fit'?'Auto zoom · '+(bounds?Number(bounds.ymin.toFixed(2))+'–'+Number(bounds.ymax.toFixed(2))+'%':'No data'):'Trade % · '+(bounds?.ymax??200)+'% upper axis'):'Change (Δ pp) · dynamic axis';
+      $('trendAxisInfo').textContent=bounds?(state.trendScale==='focus'?(bounds.focus?'Focus zoom':'Select a focus · Auto zoom'):state.trendScale==='full'?'Full range':'Auto zoom')+' · '+historyRangeLabel(bounds,metric):'No data';
+      $('trendZoomValue').textContent=zoom.factor+'×';
+      $('trendZoomOut').disabled=!bounds||zoom.factor===1;$('trendZoomIn').disabled=!bounds||zoom.factor===16;
+      $('trendZoomReset').disabled=zoom.factor===1;
+      $('trendPanDown').disabled=!bounds||zoom.factor===1||bounds.ymin<=bounds.baseMin+1e-8;
+      $('trendPanUp').disabled=!bounds||zoom.factor===1||bounds.ymax>=bounds.baseMax-1e-8;
       $('trendBack').disabled=selectedCount===all.length;
       $('trendDeselect').disabled=selectedCount===0;
       $('trendHint').textContent=`${selectedCount} of ${all.length} pairings selected · Click any pairing to hide or show its line, or use “Select all pairs” and “Deselect all pairs”.`;
@@ -593,24 +641,27 @@
         const positive=changes.find(s=>s.delta>0),negative=[...changes].reverse().find(s=>s.delta<0);
         status.innerHTML=`<span><strong>${active.length} plotted pairings</strong> · ${distinct} site generations</span><span>Available coverage: <strong>${coverage.toFixed(1)} days</strong> of the last ${days}</span>`+(positive?`<span>Largest gain: <strong class="pos">${esc(positive.name)} ${deltaText(positive.delta)} pp</strong></span>`:'')+(negative?`<span>Largest loss: <strong class="neg">${esc(negative.name)} ${deltaText(negative.delta)} pp</strong></span>`:'');
       }
-      const W=1200,H=Math.max(530,active.length*34+100),left=70,right=280,top=24,bottom=65,pw=W-left-right,ph=H-top-bottom;
+      const visibleCount=bounds.points.filter(p=>trendValueVisible(p.value,bounds)).length;
+      if(visibleCount<bounds.points.length)status.innerHTML+='<span>Zoom view: <strong>'+visibleCount+' / '+bounds.points.length+'</strong> observations in range</span>';
+      const W=1240,H=Math.max(570,active.length*36+100),left=82,right=320,top=30,bottom=70,pw=W-left-right,ph=H-top-bottom;
       const sx=x=>left+(x-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
       const sy=y=>top+(bounds.ymax-y)/(bounds.ymax-bounds.ymin)*ph;
-      let svg=`<svg class="trend-plot" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(cfg[type].name)} ${metric==='trade'?'trade efficiency percentage':'trade change in percentage points'} over recorded observations within the last ${days} days">`;
+      let svg=`<svg class="trend-plot" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(cfg[type].name)} ${metric==='trade'?'trade efficiency percentage':'trade change in percentage points'} over recorded observations within the last ${days} days"><defs><clipPath id="trendPlotClip"><rect x="${left}" y="${top}" width="${pw}" height="${ph}"/></clipPath></defs>`;
       for(const yValue of historyYTicks(bounds,metric)){
         const py=sy(yValue);
         svg+=`<line x1="${left}" x2="${W-right}" y1="${py.toFixed(2)}" y2="${py.toFixed(2)}" stroke="#43516a" stroke-width="1" opacity=".45"/>`;
-        svg+=`<text x="${left-12}" y="${(py+4).toFixed(2)}" text-anchor="end" fill="#a6b8cd" font-size="12">${(Math.abs(yValue)<.00001?0:yValue).toFixed(Math.abs(bounds.ymax-bounds.ymin)<2?2:Math.abs(bounds.ymax-bounds.ymin)<10?1:0)}${metric==='trade'?'%':''}</text>`;
+        svg+=`<text x="${left-12}" y="${(py+4).toFixed(2)}" text-anchor="end" fill="#a6b8cd" font-size="13">${formatHistoryY(yValue,bounds,metric)}</text>`;
       }
       const ref=metric==='delta'?0:100;
       if(ref>=bounds.ymin&&ref<=bounds.ymax){const py=sy(ref);svg+=`<line x1="${left}" x2="${W-right}" y1="${py.toFixed(2)}" y2="${py.toFixed(2)}" stroke="#d7e1ed" stroke-width="1.5" stroke-dasharray="7 6" opacity=".9"/>`;
         svg+=`<text x="${W-right-5}" y="${(py-7).toFixed(2)}" text-anchor="end" fill="#dee8f5" font-size="11">${metric==='trade'?'100% break-even':'0 pp baseline'}</text>`;}
-      for(let i=0;i<=5;i++){
-        const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/5,px=sx(tm);
+      for(const tm of historyTimeTicks(bounds)){
+        const px=sx(tm);
         svg+=`<line x1="${px.toFixed(2)}" x2="${px.toFixed(2)}" y1="${top}" y2="${top+ph}" stroke="#344258" stroke-dasharray="3 6" opacity=".65"/>`;
-        svg+=`<text x="${px.toFixed(2)}" y="${H-31}" text-anchor="middle" fill="#a6b8cd" font-size="12">${esc(historyDate(tm))}</text>`;
+        svg+=`<text x="${px.toFixed(2)}" y="${H-31}" text-anchor="middle" fill="#a6b8cd" font-size="12">${esc(historyTimeLabel(tm,bounds))}</text>`;
       }
-      // Draw all lines first; they are visual only and never toggle the pair selection.
+      // Clip zoomed paths to the plotting rectangle; only visible observations are interactive.
+      svg+='<g clip-path="url(#trendPlotClip)">';
       for(const s of active){
         let path='',lastTime=null;
         for(const p of s.points){
@@ -622,16 +673,17 @@
       }
       // Only data points are interactive; keep all points above the lines.
       for(const s of active){
-        for(let i=0;i<s.points.length;i++){const p=s.points[i],v=metric==='delta'?p.trade-s.baseline:p.trade,step=i?p.trade-s.points[i-1].trade:null;
+        for(let i=0;i<s.points.length;i++){const p=s.points[i],v=metric==='delta'?p.trade-s.baseline:p.trade,step=i?p.trade-s.points[i-1].trade:null;if(!trendValueVisible(v,bounds))continue;
           const description=`${s.name} · ${historyStamp(p.time)} · ${trade(p.trade)} · Δ vs previous: ${step===null?'N/A':deltaText(step)+' pp'} · Δ since first: ${deltaText(p.trade-s.baseline)} pp`;
           svg+=`<circle data-trend-series="${s.id}" data-trend-point="${s.id}" data-trend-time="${p.time}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(description)}" cx="${sx(p.time).toFixed(2)}" cy="${sy(v).toFixed(2)}" r="${active.length===1?5.5:4.2}" fill="${s.color}" stroke="#162337" stroke-width="1.3"><title>${esc(description)} · ${num(p.reports)} reports</title></circle>`;
         }
       }
-      // Direct labels at the right are collision-spaced and connected to actual last points.
-      const endings=trendLabelPositions(active.map(s=>{const p=s.points[s.points.length-1],v=metric==='delta'?p.trade-s.baseline:p.trade;return {s,p,v,x:sx(p.time),y:sy(v)};}),top+10,top+ph-10,30);
+      svg+='</g>';
+      // Direct labels are shown only for actual latest points within the zoom window.
+      const endings=trendLabelPositions(active.map(s=>{const p=s.points[s.points.length-1],v=metric==='delta'?p.trade-s.baseline:p.trade;return {s,p,v,x:sx(p.time),y:sy(v)};}).filter(e=>trendValueVisible(e.v,bounds)),top+12,top+ph-12,31);
       const labelX=W-right+19,labelW=right-29;
       for(const e of endings){const {s,p,v,x,y,labelY}=e,label=metric==='delta'?deltaText(v)+' pp':trade(v);
-        svg+=`<path data-trend-series="${s.id}" d="M${x.toFixed(2)},${y.toFixed(2)} L${W-right+5},${labelY.toFixed(2)} H${labelX}" stroke="${s.color}" fill="none" stroke-width="1.1" opacity=".8" pointer-events="none"/><g class="trend-series-label" data-trend-series="${s.id}" data-trend-focus="${s.id}" role="button" tabindex="0" aria-label="Highlight ${esc(s.name)}"><rect x="${labelX}" y="${labelY-12}" width="${labelW}" height="24" rx="5"/><rect x="${labelX+5}" y="${labelY-7}" width="3" height="14" rx="1" style="fill:${s.color};stroke:none"/><text x="${labelX+14}" y="${labelY+3.8}" font-size="10.8" font-weight="650" fill="#e1e9f4">${esc(s.name.length>29?s.name.slice(0,27)+'…':s.name)}</text><text x="${labelX+labelW-8}" y="${labelY+3.8}" text-anchor="end" font-size="11.5" font-weight="760" fill="${s.color}">${label}</text><title>${esc(s.name)} · ${label} · Click to highlight</title></g>`;
+        svg+=`<path data-trend-series="${s.id}" d="M${x.toFixed(2)},${y.toFixed(2)} L${W-right+5},${labelY.toFixed(2)} H${labelX}" stroke="${s.color}" fill="none" stroke-width="1.1" opacity=".8" pointer-events="none"/><g class="trend-series-label" data-trend-series="${s.id}" data-trend-focus="${s.id}" role="button" tabindex="0" aria-label="Highlight ${esc(s.name)}"><rect x="${labelX}" y="${labelY-12}" width="${labelW}" height="24" rx="5"/><rect x="${labelX+5}" y="${labelY-7}" width="3" height="14" rx="1" style="fill:${s.color};stroke:none"/><text x="${labelX+14}" y="${labelY+3.8}" font-size="11.5" font-weight="650" fill="#e1e9f4">${esc(s.name.length>32?s.name.slice(0,30)+'…':s.name)}</text><text x="${labelX+labelW-8}" y="${labelY+3.8}" text-anchor="end" font-size="11.5" font-weight="760" fill="${s.color}">${label}</text><title>${esc(s.name)} · ${label} · Click to highlight</title></g>`;
       }
       svg+=`<text x="${left}" y="${H-6}" fill="#8296b2" font-size="11">Site-generated timestamps (UTC) · Actual observations only</text></svg>`;
       svgRoot.innerHTML=svg;
@@ -1560,9 +1612,12 @@
       if(state.trendSelected[type].length===cfg[type].ids.length)state.trendSelected[type]=null;
       renderTrend();
     }
-    $('trendDays').addEventListener('change',e=>{const days=Number(e.target.value);if(!HISTORY_PERIODS.includes(days))return;state.trendDays=days;renderTrend();});
-    $('trendMetric').addEventListener('change',e=>{state.trendMetric=e.target.value;renderTrend();});
-    $('trendScale').addEventListener('change',e=>{state.trendScale=e.target.value==='fit'?'fit':'full';renderTrend();});
+    $('trendDays').addEventListener('change',e=>{const days=Number(e.target.value);if(!HISTORY_PERIODS.includes(days))return;state.trendDays=days;resetTrendZoom();renderTrend();});
+    $('trendMetric').addEventListener('change',e=>{state.trendMetric=e.target.value;if(state.trendMetric!=='trade'&&state.trendScale==='full')state.trendScale='fit';resetTrendZoom();renderTrend();});
+    $('trendScale').addEventListener('change',e=>{if(!['fit','focus','full'].includes(e.target.value))return;state.trendScale=e.target.value;resetTrendZoom();renderTrend();});
+    $('trendZoomIn').addEventListener('click',()=>changeTrendZoom(1));$('trendZoomOut').addEventListener('click',()=>changeTrendZoom(-1));
+    $('trendPanUp').addEventListener('click',()=>panTrendZoom(1));$('trendPanDown').addEventListener('click',()=>panTrendZoom(-1));
+    $('trendZoomReset').addEventListener('click',()=>{resetTrendZoom();renderTrend();});
     $('trendFocus').addEventListener('change',e=>setTrendFocus(e.target.value));
     $('trendFocusReset').addEventListener('click',()=>setTrendFocus(''));
     $('trendLegend').addEventListener('pointerover',e=>{const item=e.target.closest?.('button[data-trend-id]');if(item?.classList.contains('selected')){trendHoverPair=item.dataset.trendId;applyTrendFocus();}});
@@ -1752,9 +1807,9 @@
         txt('No selected pairings have verified history for this period.',RIGHT+40,TOP_Y+100,19,P.sub,590);
         txt('Select pairings on the website to show trend lines.',RIGHT+40,TOP_Y+135,16,P.muted,520);
       }else{
-        const bounds=historyBounds(series,metric,state.trendScale),allPts=series.flatMap(s=>s.points);
+        const bounds=trendChartBounds(series,metric,type),allPts=series.flatMap(s=>s.points);
         const first=Math.min(...allPts.map(p=>p.time)),last=Math.max(...allPts.map(p=>p.time));
-        txt(series.length+' pairings · '+new Set(allPts.map(p=>p.time)).size+' site generations · '+historyDate(first)+'–'+historyDate(last)+' UTC',RIGHT+24,TOP_Y+32,19,P.sub,600,'left',COL-48);
+        txt(series.length+' pairings · '+new Set(allPts.map(p=>p.time)).size+' site generations · '+historyDate(first)+'–'+historyDate(last)+' UTC · '+historyRangeLabel(bounds,metric),RIGHT+24,TOP_Y+32,18,P.sub,600,'left',COL-48);
         // Reserve legend and footer space before sizing the plot (all selected series).
         const legendRows=Math.ceil(series.length/2),LEG_H=28,footerY=TOP_Y+TREND_H-20;
         const legendLastY=footerY-33,legendGap=70;
@@ -1766,12 +1821,12 @@
         for(const v of historyYTicks(bounds,metric,6)){
           const py=mapY(v);
           stroke(x1,py,x2,py,'#455974',1);
-          txt((Math.abs(v)<.00001?0:v).toFixed(bounds.ymax-bounds.ymin<2?2:bounds.ymax-bounds.ymin<10?1:0)+(metric==='trade'?'%':''),x1-15,py,17,P.sub,600,'right');
+          txt(formatHistoryY(v,bounds,metric,6),x1-15,py,16,P.sub,600,'right',78);
         }
-        for(let i=0;i<=5;i++){
-          const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/5,px=mapX(tm);
+        for(const tm of historyTimeTicks(bounds)){
+          const px=mapX(tm);
           c.save();c.setLineDash([3,5]);stroke(px,y1,px,y2,'#364c66',1);c.restore();
-          txt(historyDate(tm),px,y2+27,17,P.sub,600,'center');
+          txt(historyTimeLabel(tm,bounds),px,y2+27,15,P.sub,600,'center',Math.max(80,pw/6));
         }
         const baseline=metric==='trade'?100:0;
         if(baseline>=bounds.ymin&&baseline<=bounds.ymax){
@@ -1954,8 +2009,8 @@
         const panelH=(valid.length>1?Math.max(560,450+Math.ceil(valid.length/2)*24):448)+34,panelY=y,x=margin,w=contentW;
         rect(x,panelY,w,panelH,17,P.chart,P.stroke);
         if(!valid.length){t(`No verified ${state.trendDays}-day GitHub history is available.`,x+25,y+78,17,P.muted);return y+panelH+42;}
-        const bounds=historyBounds(valid,metric,state.trendScale),allpts=valid.flatMap(s=>s.points),first=Math.min(...allpts.map(p=>p.time)),last=Math.max(...allpts.map(p=>p.time));
-        const summary=`${historyDate(first)} to ${historyDate(last)} UTC · ${new Set(allpts.map(p=>p.time)).size} site generations · No synthetic days`;
+        const bounds=trendChartBounds(valid,metric,type),allpts=valid.flatMap(s=>s.points),first=Math.min(...allpts.map(p=>p.time)),last=Math.max(...allpts.map(p=>p.time));
+        const summary=`${historyDate(first)} to ${historyDate(last)} UTC · ${new Set(allpts.map(p=>p.time)).size} site generations · ${historyRangeLabel(bounds,metric)}`;
         t(summary,x+24,y+29,13,P.muted,600);
         const lx=x+73,rx=x+w-32,ty=y+62,by=ty+275,pw=rx-lx,ph=by-ty;
         const sx=tm=>lx+(tm-bounds.xmin)/(bounds.xmax-bounds.xmin)*pw;
@@ -1963,18 +2018,19 @@
         for(const v of historyYTicks(bounds,metric)){
           const py=sy(v);
           line(lx,py,rx,py,'#42516a',.8);
-          t((Math.abs(v)<.005?'0':v.toFixed(bounds.ymax-bounds.ymin<2?2:bounds.ymax-bounds.ymin<10?1:0))+(metric==='trade'?'%':''),lx-13,py,11,P.muted2,580,'right');
+          t(formatHistoryY(v,bounds,metric),lx-13,py,11,P.muted2,580,'right');
         }
-        for(let i=0;i<=5;i++){
-          const tm=bounds.xmin+(bounds.xmax-bounds.xmin)*i/5,px=sx(tm);
+        for(const tm of historyTimeTicks(bounds)){
+          const px=sx(tm);
           c.save();c.setLineDash([3,5]);line(px,ty,px,by,'#40506a',.8);c.restore();
-          t(historyDate(tm),px,by+22,11,P.muted2,600,'center');
+          t(historyTimeLabel(tm,bounds),px,by+22,11,P.muted2,600,'center');
         }
         const reference=metric==='delta'?0:100;
         if(reference>=bounds.ymin&&reference<=bounds.ymax){
           const ry=sy(reference);c.save();c.setLineDash([7,5]);line(lx,ry,rx,ry,'#d0dae9',1.3);c.restore();
           t(metric==='delta'?'0 pp baseline':'100% break-even',rx-5,ry-12,11,P.white,650,'right');
         }
+        c.save();c.beginPath();c.rect(lx,ty,pw,ph);c.clip();
         valid.forEach(series=>{
           const points=series.points;
           c.beginPath();let prev=null;
@@ -1988,6 +2044,7 @@
             c.beginPath();c.arc(sx(pt.time),sy(val),valid.length===1?4:3.1,0,Math.PI*2);c.fillStyle=series.color;c.fill();
           });
         });
+        c.restore();
         if(valid.length===1){const s=valid[0];t(`${s.name}  ·  First ${trade(s.points[0].trade)}  ·  Latest ${trade(s.points[s.points.length-1].trade)}  ·  Δ ${deltaText(s.delta)} pp`,x+25,by+61,14,s.delta>=0?P.green:P.red,700);
           pngSampleBadge(c,x+w-105,by+61,sampleTier({uniqueGovernors:s.points[s.points.length-1].governors}),undefined,11);
         }

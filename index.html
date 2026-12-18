@@ -129,6 +129,14 @@
     .sc-details{border-top:1px solid #35465e;padding-top:5px;margin-top:8px}.sc-details>summary{color:#b8cce4!important;min-height:32px}.sc-details>summary .sq-chevron{margin-left:auto}.sc-details[open]>summary .sq-chevron{transform:rotate(180deg)}.sc-skill-name{color:#e5edf8;font-weight:750}.sc-skill-unknown{color:#aabbd1;font-weight:650}
     .brand-block{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.brand-block .build-version{margin-left:55px;padding:4px 8px;gap:7px;line-height:1.3}.build-version-caption{font-size:10px;font-weight:650;color:#aebdd0}.brand-block .build-version-label{font-size:12px}.brand-block .build-version-sha{font-size:10px}@media(max-width:450px){.brand-block .build-version{margin-left:0}.brand-block{gap:5px}}
     .setup-sample-legend{margin:0 0 16px;padding:10px 12px;border:1px solid #35465e;border-radius:8px;background:#121e2e}.setup-march-info .setup-data-quality{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.setup-data-quality .sample-badge{padding:3px 6px;font-size:10px}
+    /* Shared page jumps are independent of dashboard route and reporting period. */
+    .page-jump{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:6px;padding:5px;border:1px solid #465872;border-radius:12px;background:#111c2a;box-shadow:0 6px 24px #0007}
+    .page-jump button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 13px;border:1px solid #3c5069;border-radius:8px;background:#1c2b3f;color:#e8eff9;font-size:13px;font-weight:720;line-height:1;white-space:nowrap;transition:background .15s,border-color .15s}
+    .page-jump button:hover{background:#30445e;border-color:#7893b2;color:#fff}.page-jump button svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--gold)}
+    .footer{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+    .toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+    @media(max-width:540px){.page-jump{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:4px;padding:4px}.page-jump button{min-height:44px;padding:0 10px;font-size:12px}.page-jump button svg{width:16px;height:16px}.footer{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+    @media print{.page-jump{display:none!important}.footer{padding-bottom:24px}}
   </style>
 </head>
 <body>
@@ -221,6 +229,10 @@
       <div class="footer-group creator-credit"><span>Made by</span><strong>Vinc69cmAløT</strong></div>
     </footer>
   </main>
+  <nav class="page-jump" aria-label="Page navigation">
+    <button type="button" id="pageJumpTop" aria-label="Scroll to top" title="Scroll to top"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14M12 20V8M6 14l6-6 6 6"/></svg>Top</button>
+    <button type="button" id="pageJumpBottom" aria-label="Scroll to bottom" title="Scroll to bottom"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20h14M12 4v12M6 10l6 6 6-6"/></svg>Bottom</button>
+  </nav>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script>
   (()=>{'use strict';
@@ -2187,6 +2199,13 @@
         location.assign(url.href);
       });
     }
+    function jumpPage(toBottom){
+      const root=document.scrollingElement||document.documentElement;
+      const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+      window.scrollTo({top:toBottom?Math.max(0,root.scrollHeight-root.clientHeight):0,behavior});
+    }
+    $('pageJumpTop').addEventListener('click',()=>jumpPage(false));
+    $('pageJumpBottom').addEventListener('click',()=>jumpPage(true));
     // Static copy uses the selected source window, not the independent history lookback.
     if(MODE_DAYS===30){
       const nodes=document.querySelectorAll('.top-right .pill,.hero .intro,.overview .tip,#buildQualitySection .section-sub,.footer span,#trendFoot,#trendSummary,.table-note');

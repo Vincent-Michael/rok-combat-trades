@@ -197,7 +197,7 @@
           <div class="setup-count"><label for="setupCountInf">🛡 Infantry</label><select class="setup-select" data-setup-count="inf" id="setupCountInf" aria-label="Infantry marches"></select></div>
           <div class="setup-count"><label for="setupCountCav">♞ Cavalry</label><select class="setup-select" data-setup-count="cav" id="setupCountCav" aria-label="Cavalry marches"></select></div>
           <div class="setup-count"><label for="setupCountArch">🏹 Archer</label><select class="setup-select" data-setup-count="arch" id="setupCountArch" aria-label="Archer marches"></select></div>
-        </div><div class="setup-options"><label><input id="setupLargeSample" type="checkbox"> At least 250 unique governors</label></div>
+        </div><div class="setup-options"><label class="sample-filter" for="setupSampleQualityFilter">Data Quality <select id="setupSampleQualityFilter" title="Filter eligible verified pairings by unique governor count"><option value="all">All qualities</option><option value="high">High ≥1,000</option><option value="medium">Medium 250–999</option><option value="high-medium">High + Medium ≥250</option><option value="low">Low &lt;250</option><option value="unknown">N/A</option></select></label></div>
         <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear" title="Clear unlocked marches only">Clear marches</button><button type="button" class="action" id="setupUnlock">Unlock all</button><button type="button" class="action capture-button" id="setupPng" title="Export your selected marches as a high-resolution PNG" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
         <div class="setup-status" id="setupStatus" role="status" aria-live="polite"></div>
         <div class="setup-kpis" aria-label="Setup statistics"><div class="setup-stat"><p class="setup-caption">Selected marches</p><strong id="setupFilled">0 / 6</strong></div><div class="setup-stat"><p class="setup-caption">Avg. trade</p><strong id="setupAvg">—</strong></div><div class="setup-stat"><p class="setup-caption">Weakest trade</p><strong id="setupWeak">—</strong></div></div>
@@ -279,7 +279,7 @@
       const tier=sampleTier(s);
       return filter==='all'||filter===tier||(filter==='high-medium'&&(tier==='high'||tier==='medium'));
     }
-    function sampleFilterLabel(){return state.sampleFilter==='all'?'All qualities':state.sampleFilter==='high-medium'?'High + Medium':sampleLabels[state.sampleFilter];}
+    function sampleFilterLabel(filter=state.sampleFilter){return filter==='all'?'All qualities':filter==='high-medium'?'High + Medium':sampleLabels[filter];}
     function sampleFiltering(){return activeLayer==='trades'&&state.sampleFilter!=='all';}
     function drastcScore(s){
       return s?.drastcWindow==='1y/openField'&&typeof s.drastcScore==='number'&&Number.isFinite(s.drastcScore)&&s.drastcScore>=0&&s.drastcScore<=10?s.drastcScore:null;
@@ -993,13 +993,13 @@
 
     const SETUP_TYPES=['inf','cav','arch'],SETUP_MAX=7,SETUP_KEY='rokCombatSetup.v1';
     const setupIcons={inf:'🛡',cav:'♞',arch:'🏹'};
-    function setupDefault(){return {counts:{inf:2,cav:2,arch:2},slots:{inf:[],cav:[],arch:[]},large:false};}
+    function setupDefault(){return {counts:{inf:2,cav:2,arch:2},slots:{inf:[],cav:[],arch:[]},sampleFilter:'all'};}
     function readSetup(){
       const base=setupDefault();
       try{
         const saved=JSON.parse(localStorage.getItem(SETUP_KEY)||'null');
         if(saved&&SETUP_TYPES.every(t=>Number.isInteger(saved.counts?.[t])&&saved.counts[t]>=0&&saved.counts[t]<=SETUP_MAX)&&SETUP_TYPES.reduce((n,t)=>n+saved.counts[t],0)<=SETUP_MAX){
-          base.counts=saved.counts;base.large=Boolean(saved.large);
+          base.counts=saved.counts;base.sampleFilter=SAMPLE_FILTERS.includes(saved.sampleFilter)?saved.sampleFilter:saved.large===true?'high-medium':'all';
           for(const t of SETUP_TYPES)if(Array.isArray(saved.slots?.[t]))base.slots[t]=saved.slots[t].slice(0,base.counts[t]).map(x=>({id:typeof x?.id==='string'&&/^\d+-\d+$/.test(x.id)?x.id:'',locked:Boolean(x?.id&&x.locked)}));
         }
       }catch(e){}
@@ -1015,7 +1015,7 @@
     function setupPairs(){
       return Object.fromEntries(SETUP_TYPES.map(t=>[t,Object.entries(state.data[t].snapshots||{}).filter(([id,s])=>validRecord(id,s)&&id.split('-')[0]!==id.split('-')[1]).map(([id,s])=>({id,type:t,ids:id.split('-'),score:Number(s.tradePercent),s})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))]));
     }
-    function setupEligible(p){return (!setup.large||(hasNumber(p.s.uniqueGovernors)&&Number(p.s.uniqueGovernors)>=LOW_SAMPLE_GOVERNORS));}
+    function setupEligible(p){return Boolean(p?.s)&&matchesSampleQuality(p.s,setup.sampleFilter);}
     // Exact constrained search. Branch-and-bound uses a conflict-free optimistic upper bound.
     function solveMarchSetup(pools,counts,locked){
       const types=['inf','cav','arch'],used=new Set(),fixed=[],remaining={...counts};
@@ -1060,7 +1060,7 @@
         if(!p){issues.push(pairName(slot.id)+' has no verified data in this mode.');continue;}
         if(p.ids.some(id=>used.has(id)))issues.push('A commander is used more than once.');
         p.ids.forEach(id=>used.add(id));pairs.push(p);
-        if(!setupEligible(p))issues.push(pairName(p.id)+' does not meet the selected filters.');
+        if(!setupEligible(p))issues.push(pairName(p.id)+' does not match Data Quality: '+sampleFilterLabel(setup.sampleFilter)+'.'+(slot.locked?' Unlock this march or change the filter.':' Replace this pairing or optimize again.'));
       }
       return {pairs,issues};
     }
@@ -1165,7 +1165,7 @@
       closeSetupPicker();setupPickerKey=key;setupPickerTrigger=trigger;
       const choices=setupPairChoices(t,i),available=choices.filter(p=>!p.conflict&&p.eligible).length;
       $('setupPickerTitle').textContent=cfg[t].name+' · March '+(Number(i)+1);
-      $('setupPickerSubtitle').textContent=available+' eligible pairings · Sorted by Trade % · '+MODE_LABEL;
+      $('setupPickerSubtitle').textContent=available+' eligible pairings · Sorted by Trade % · '+MODE_LABEL+' · Data Quality: '+sampleFilterLabel(setup.sampleFilter);
       const row=(id,name,p,selected,flag='')=>'<button type="button" class="sp-grid sp-row" data-setup-choice="'+esc(id)+'" aria-pressed="'+selected+'"><span class="sp-name">'+esc(name)+(flag?'<small class="sp-flag">'+esc(flag)+'</small>':'')+'</span><span class="sp-trade '+cls(p?.score)+'" data-label="Trade %">'+trade(p?.score)+'</span><span class="sp-gov" data-label="Governors">'+num(p?.s.uniqueGovernors)+'</span><span class="sp-reports" data-label="Reports">'+num(p?.s.battles)+'</span><span class="sp-quality">'+sampleBadge(p?.s)+'</span></button>';
       $('setupPickerRows').innerHTML='<button type="button" class="sp-clear" data-setup-choice="" aria-pressed="'+!slot.id+'">'+(slot.id?'Clear selection':'No pairing selected')+'</button>'+
         (slot.id&&!choices.some(p=>p.id===slot.id)?row(slot.id,pairName(slot.id),null,true,'No verified data'):'')+
@@ -1204,12 +1204,12 @@
       resizeSetup();
       const pools=setupPairs(),total=setupTotal(),selection=setupSelection(pools),pairs=selection.pairs,valid=!selection.issues.length;
       const loading=SETUP_TYPES.some(t=>state.sync[t]==='loading'),missing=SETUP_TYPES.filter(t=>setup.counts[t]>0&&state.sync[t]!=='github');
-      $('setupSource').textContent=MODE_LABEL+' · '+SETUP_TYPES.map(t=>cfg[t].name+': '+pools[t].length+' verified'+(state.sync[t]==='error'?' (sync failed)':state.sync[t]==='loading'?' (loading)':'')).join(' · ');
+      $('setupSource').textContent=MODE_LABEL+' · '+SETUP_TYPES.map(t=>cfg[t].name+': '+(setup.sampleFilter==='all'?pools[t].length+' verified':pools[t].filter(setupEligible).length+' / '+pools[t].length+' eligible')+(state.sync[t]==='error'?' (sync failed)':state.sync[t]==='loading'?' (loading)':'')).join(' · ');
       for(const el of document.querySelectorAll('[data-setup-count]')){
         const t=el.dataset.setupCount,limit=SETUP_MAX-total+setup.counts[t],min=setupMinCount(t);
         el.innerHTML=Array.from({length:limit-min+1},(_,j)=>j+min).map(i=>'<option value="'+i+'"'+(i===setup.counts[t]?' selected':'')+'>'+i+'</option>').join('');
       }
-      $('setupLargeSample').checked=setup.large;
+      $('setupSampleQualityFilter').value=setup.sampleFilter;$('setupSampleQualityFilter').dataset.filtered=String(setup.sampleFilter!=='all');
       const score=pairs.length&&valid?pairs.reduce((n,p)=>n+p.score,0)/pairs.length:null,weak=pairs.length&&valid?Math.min(...pairs.map(p=>p.score)):null;
       $('setupFilled').textContent=pairs.length+' / '+total;
       for(const [id,value] of [['setupAvg',score],['setupWeak',weak]]){$(id).textContent=value===null?'—':trade(value);$(id).className=value===null?'':cls(value);}
@@ -1232,7 +1232,7 @@
           const trigger='<button type="button" class="setup-select setup-pair-trigger" data-setup-pair-open="'+t+':'+i+'" aria-label="'+esc(cfg[t].name+' march '+(i+1)+': '+triggerLabel+(current?' · '+trade(current.score):''))+'" aria-haspopup="dialog" aria-controls="setupPairPicker" aria-expanded="false"'+(slot.locked?' disabled':'')+'><span class="sp-trigger-name">'+esc(triggerLabel)+'</span>'+(current?'<span class="sp-trigger-trade '+cls(current.score)+'">'+trade(current.score)+'</span>':'')+'<span aria-hidden="true">⌄</span></button>';
           let detail=available?'<span>'+available+' eligible pairing(s)</span>':'<span class="setup-bad">No eligible pairings available. Change other marches or filters.</span>';
           if(current){
-            const flags=[isLowSample(current.s)?'Low sample':'',snapshotFreshness(current.s)!=='fresh'?snapshotFreshness(current.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[current.id]?'Update failed':''].filter(Boolean);
+            const flags=[!setupEligible(current)?'Outside Data Quality filter':'',isLowSample(current.s)?'Low sample':'',snapshotFreshness(current.s)!=='fresh'?snapshotFreshness(current.s):'',state.sync[t]==='error'?'Retained data':'',state.data[t].lastErrors?.[current.id]?'Update failed':''].filter(Boolean);
             detail='<span class="setup-trade '+cls(current.score)+'">'+trade(current.score)+'</span><span>'+num(current.s.uniqueGovernors)+' governors · '+num(current.s.battles)+' reports</span><span class="setup-data-quality">Data Quality: '+sampleBadge(current.s)+'</span><a href="'+pairURL(current.id)+'" target="_blank" rel="noopener noreferrer">Combat Lab ↗</a>';
             if(flags.length)detail+='<span class="setup-bad">'+esc(flags.join(' · '))+'</span>';
           }else if(slot.id)detail='<span class="setup-bad">No verified snapshot for this pairing.</span><span class="setup-data-quality">Data Quality: '+sampleBadge(null)+'</span>';
@@ -1256,7 +1256,10 @@
       saveSetup();setupSetMessage('Optimized '+result.pairs.length+' marches · Highest average observed Trade % for the selected constraints.','good');renderSetup();
     }
     for(const el of document.querySelectorAll('[data-setup-count]'))el.addEventListener('change',()=>{const t=el.dataset.setupCount,n=Number(el.value);if(Number.isInteger(n)&&n>=setupMinCount(t)&&setupTotal()-setup.counts[t]+n<=SETUP_MAX){setup.counts[t]=n;resizeSetup();saveSetup();setupSetMessage();}renderSetup();});
-    for(const [id,key] of [['setupLargeSample','large']])$(id).addEventListener('change',()=>{setup[key]=$(id).checked;saveSetup();setupSetMessage();renderSetup();});
+    $('setupSampleQualityFilter').addEventListener('change',e=>{
+      if(!SAMPLE_FILTERS.includes(e.target.value))return;
+      setup.sampleFilter=e.target.value;saveSetup();setupSetMessage();renderSetup();
+    });
     $('setupMarches').addEventListener('click',e=>{
       const picker=e.target.closest('[data-setup-pair-open]');if(picker&&!picker.disabled){openSetupPicker(picker);return;}
       const btn=e.target.closest('[data-setup-lock]');
@@ -1292,7 +1295,7 @@
         });
         return {name:cfg[t].name,average:pairs.reduce((n,p)=>n+p.score,0)/pairs.length,pairs};
       });
-      return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,large:setup.large,dataDate:setupPngDataDate(sel.pairs)};
+      return {groups,total,average:sel.pairs.reduce((n,p)=>n+p.score,0)/total,weakest:Math.min(...sel.pairs.map(p=>p.score)),mode:MODE_LABEL,sampleFilter:setup.sampleFilter,dataDate:setupPngDataDate(sel.pairs)};
     }
     function drawSetupPNG(model){
       const W=1600,M=48,S=2,START_Y=350,ROW_GAP=12,GROUP_GAP=27,GROUP_HEAD=47,STAT_TOP=170,STAT_H=68,STAT_GAP=8;
@@ -1314,7 +1317,7 @@
       txt(model.mode.toUpperCase(),W-M,53,18,P.gold,750,'right');
       txt('Data Date: '+(model.dataDate||'N/A'),W-M,80,16,P.muted,650,'right',W-M-550);
       txt('Your march setup',M,139,39,P.text,790);
-      txt(model.groups.map(g=>g.pairs.length+' '+g.name).join('  ·  ')+(model.large?'  ·  Min. 250 governors':''),M,181,19,P.muted,550,'left',W-2*M);
+      txt(model.groups.map(g=>g.pairs.length+' '+g.name).join('  ·  ')+(model.sampleFilter!=='all'?'  ·  Data Quality: '+sampleFilterLabel(model.sampleFilter):''),M,181,19,P.muted,550,'left',W-2*M);
       const KW=(W-2*M-24)/3;
       [['SELECTED MARCHES',model.total+' / '+model.total,P.text],['AVERAGE TRADE',trade(model.average),color(model.average)],['WEAKEST TRADE',trade(model.weakest),color(model.weakest)]].forEach((a,i)=>{const x=M+i*(KW+12);box(x,207,KW,83);txt(a[0],x+18,229,13,P.muted,750);txt(a[1],x+18,265,30,a[2],800);});
       pngSampleLegend(c,M,318,15);
@@ -1372,7 +1375,7 @@
 
     $('setupCopy').addEventListener('click',async()=>{
       const sel=setupSelection(setupPairs());if(sel.issues.length||sel.pairs.length!==setupTotal()||!sel.pairs.length)return;
-      const lines=['**RoK Combat Lab — March Setup**',MODE_LABEL,'',...SETUP_TYPES.filter(t=>setup.counts[t]).flatMap(t=>['**'+cfg[t].name+' ('+setup.counts[t]+')**',...sel.pairs.filter(p=>p.type===t).map(p=>pairName(p.id)+' — '+trade(p.score)+' · '+num(p.s.uniqueGovernors)+' governors'),'Avg. Trade: '+trade(sel.pairs.filter(p=>p.type===t).reduce((n,p)=>n+p.score,0)/setup.counts[t]),'']),'Average observed Trade: '+trade(sel.pairs.reduce((n,p)=>n+p.score,0)/sel.pairs.length),'Individual historical pair statistics; not a multi-march simulation.','Made by Vinc69cmAløT'];
+      const lines=['**RoK Combat Lab — March Setup**',MODE_LABEL,'Data Quality: '+sampleFilterLabel(setup.sampleFilter),'',...SETUP_TYPES.filter(t=>setup.counts[t]).flatMap(t=>['**'+cfg[t].name+' ('+setup.counts[t]+')**',...sel.pairs.filter(p=>p.type===t).map(p=>pairName(p.id)+' — '+trade(p.score)+' · '+num(p.s.uniqueGovernors)+' governors'),'Avg. Trade: '+trade(sel.pairs.filter(p=>p.type===t).reduce((n,p)=>n+p.score,0)/setup.counts[t]),'']),'Average observed Trade: '+trade(sel.pairs.reduce((n,p)=>n+p.score,0)/sel.pairs.length),'Individual historical pair statistics; not a multi-march simulation.','Made by Vinc69cmAløT'];
       const text=lines.join('\n');try{await navigator.clipboard.writeText(text);toast('March setup copied.');}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'March setup copied.':'Clipboard blocked by browser.');}
     });
 

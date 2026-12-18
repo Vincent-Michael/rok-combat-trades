@@ -198,7 +198,7 @@
           <div class="setup-count"><label for="setupCountCav">♞ Cavalry</label><select class="setup-select" data-setup-count="cav" id="setupCountCav" aria-label="Cavalry marches"></select></div>
           <div class="setup-count"><label for="setupCountArch">🏹 Archer</label><select class="setup-select" data-setup-count="arch" id="setupCountArch" aria-label="Archer marches"></select></div>
         </div><div class="setup-options"><label class="sample-filter" for="setupSampleQualityFilter">Data Quality <select id="setupSampleQualityFilter" title="Filter eligible verified pairings by unique governor count"><option value="all">All qualities</option><option value="high">High ≥1,000</option><option value="medium">Medium 250–999</option><option value="high-medium">High + Medium ≥250</option><option value="low">Low &lt;250</option><option value="unknown">N/A</option></select></label></div>
-        <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear" title="Clear unlocked marches only">Clear marches</button><button type="button" class="action" id="setupUnlock">Unlock all</button><button type="button" class="action capture-button" id="setupPng" title="Export your selected marches as a high-resolution PNG" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
+        <div class="setup-actions"><button type="button" class="action primary" id="setupOptimize">Optimize setup</button><button type="button" class="action" id="setupClear" title="Clear unlocked marches only">Clear marches</button><button type="button" class="action" id="setupLockAll" title="Lock all selected marches">Lock all</button><button type="button" class="action" id="setupUnlock" title="Unlock all selected marches">Unlock all</button><button type="button" class="action capture-button" id="setupPng" title="Export your selected marches as a high-resolution PNG" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Screenshot PNG</button><button type="button" class="action" id="setupCopy">Discord Summary</button></div>
         <div class="setup-status" id="setupStatus" role="status" aria-live="polite"></div>
         <div class="setup-kpis" aria-label="Setup statistics"><div class="setup-stat"><p class="setup-caption">Selected marches</p><strong id="setupFilled">0 / 6</strong></div><div class="setup-stat"><p class="setup-caption">Avg. trade</p><strong id="setupAvg">—</strong></div><div class="setup-stat"><p class="setup-caption">Weakest trade</p><strong id="setupWeak">—</strong></div></div>
       </div>
@@ -1214,6 +1214,8 @@
       $('setupFilled').textContent=pairs.length+' / '+total;
       for(const [id,value] of [['setupAvg',score],['setupWeak',weak]]){$(id).textContent=value===null?'—':trade(value);$(id).className=value===null?'':cls(value);}
       $('setupOptimize').disabled=loading||total===0;
+      $('setupLockAll').disabled=!SETUP_TYPES.some(t=>setup.slots[t].some(slot=>slot.id&&!slot.locked));
+      $('setupUnlock').disabled=!SETUP_TYPES.some(t=>setup.slots[t].some(slot=>slot.locked));
       $('setupCopy').disabled=!pairs.length||!valid||pairs.length!==total;
       $('setupPng').disabled=setupExportBusy||!pairs.length||!valid||pairs.length!==total;
       const status=$('setupStatus');
@@ -1272,7 +1274,12 @@
     });
     $('setupOptimize').addEventListener('click',optimizeSetup);
     $('setupClear').addEventListener('click',()=>{for(const t of SETUP_TYPES)setup.slots[t]=setup.slots[t].map(slot=>slot.locked?slot:{id:'',locked:false});saveSetup();setupSetMessage('Unlocked marches cleared. Locked marches retained.');renderSetup();});
-    $('setupUnlock').addEventListener('click',()=>{for(const t of SETUP_TYPES)for(const slot of setup.slots[t])slot.locked=false;saveSetup();setupSetMessage();renderSetup();});
+    function setAllSetupLocks(locked){
+      for(const t of SETUP_TYPES)for(const slot of setup.slots[t])slot.locked=Boolean(locked&&slot.id);
+      saveSetup();setupSetMessage(locked?'All selected marches locked.':'All marches unlocked.');renderSetup();
+    }
+    $('setupLockAll').addEventListener('click',()=>setAllSetupLocks(true));
+    $('setupUnlock').addEventListener('click',()=>setAllSetupLocks(false));
     $('setupRefresh').addEventListener('click',async()=>{const b=$('setupRefresh');b.disabled=true;try{await refresh();}finally{b.disabled=false;renderSetup();}});
 
     // Report the actual site-generated dates of the selected snapshots, not the export date.
